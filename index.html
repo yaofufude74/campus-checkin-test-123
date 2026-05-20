@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>校园打卡指南 - Campus Check-in Guide</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .hero { background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1200&h=600&fit=crop'); background-size: cover; background-position: center; border-radius: 20px; padding: 60px 40px; text-align: center; color: white; margin-bottom: 30px; animation: fadeInUp 0.8s ease; }
+        .hero h1 { font-size: 2.5rem; margin-bottom: 10px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        .hero p { font-size: 1.1rem; opacity: 0.9; }
+        .progress-section { background: white; border-radius: 20px; padding: 30px; margin-bottom: 30px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); animation: fadeInUp 0.8s ease 0.2s both; }
+        .progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px; }
+        .progress-title { font-size: 1.4rem; font-weight: 600; color: #333; }
+        .achievement-badge { background: linear-gradient(135deg, #f5af19 0%, #f12711 100%); color: white; padding: 8px 20px; border-radius: 25px; font-weight: 600; font-size: 0.9rem; transition: all 0.5s ease; }
+        .achievement-badge.upgrading { animation: badgeGlow 0.6s ease-in-out; }
+        .progress-bar { height: 12px; background: #f0f0f0; border-radius: 6px; overflow: hidden; margin-bottom: 10px; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #10B981, #34D399); border-radius: 6px; transition: width 0.5s ease; width: 37.5%; }
+        .progress-stats { display: flex; justify-content: space-between; font-size: 0.9rem; color: #666; }
+        .map-section { background: white; border-radius: 20px; padding: 30px; margin-bottom: 30px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); animation: fadeInUp 0.8s ease 0.4s both; }
+        .map-title { font-size: 1.4rem; font-weight: 600; color: #333; margin-bottom: 20px; }
+        .campus-map { background: linear-gradient(145deg, #e8f5e9, #f3e5f5); border-radius: 15px; height: 250px; position: relative; overflow: hidden; }
+        .map-legend { position: absolute; top: 15px; right: 15px; background: rgba(255,255,255,0.9); padding: 12px 18px; border-radius: 10px; font-size: 0.85rem; }
+        .legend-item { display: flex; align-items: center; margin-bottom: 8px; }
+        .legend-item:last-child { margin-bottom: 0; }
+        .legend-dot { width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; }
+        .legend-dot.completed { background: #10B981; }
+        .legend-dot.pending { background: #9CA3AF; }
+        .map-spot { position: absolute; width: 36px; height: 36px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); cursor: pointer; transition: transform 0.3s, box-shadow 0.3s; }
+        .map-spot:hover { transform: scale(1.2); box-shadow: 0 6px 20px rgba(0,0,0,0.2); }
+        .map-spot:hover::after { content: attr(data-name); position: absolute; top: -40px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.85); color: white; padding: 8px 14px; border-radius: 8px; font-size: 0.8rem; white-space: nowrap; z-index: 10; opacity: 1; pointer-events: none; }
+        .map-spot:hover::before { content: ''; position: absolute; top: -10px; left: 50%; transform: translateX(-50%); border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 8px solid rgba(0,0,0,0.85); z-index: 10; opacity: 1; pointer-events: none; }
+        .map-spot.completed { border: 3px solid #10B981; }
+        .map-spot.pending { border: 3px solid #9CA3AF; }
+        .spots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; animation: fadeInUp 0.8s ease 0.6s both; }
+        .spot-card { background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,0.1); transition: transform 0.3s, box-shadow 0.3s; cursor: pointer; }
+        .spot-card:hover { transform: translateY(-8px); box-shadow: 0 20px 50px rgba(0,0,0,0.15); }
+        .spot-image { height: 180px; background-size: cover; background-position: center; position: relative; }
+        .spot-icon { position: absolute; top: 15px; left: 15px; width: 45px; height: 45px; background: rgba(255,255,255,0.95); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .spot-badge { position: absolute; top: 15px; right: 15px; background: #10B981; color: white; padding: 4px 12px; border-radius: 15px; font-size: 0.75rem; font-weight: 600; }
+        .spot-badge.pending { background: #9CA3AF; }
+        .spot-content { padding: 20px; }
+        .spot-title { font-size: 1.25rem; font-weight: 600; color: #333; margin-bottom: 8px; }
+        .spot-description { color: #666; font-size: 0.9rem; line-height: 1.6; margin-bottom: 15px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .spot-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+        .tag { background: linear-gradient(135deg, #EEF2FF, #E0E7FF); color: #6366F1; padding: 4px 12px; border-radius: 15px; font-size: 0.75rem; }
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); z-index: 1000; align-items: center; justify-content: center; padding: 20px; animation: fadeIn 0.3s ease; }
+        .modal-overlay.active { display: flex; }
+        .modal { background: white; border-radius: 20px; max-width: 600px; width: 100%; max-height: 90vh; overflow-y: auto; animation: slideUp 0.4s ease; position: relative; }
+        .modal-image { height: 300px; background-size: cover; background-position: center; position: relative; }
+        .modal-close { position: fixed; top: 20px; right: 20px; width: 40px; height: 40px; background: rgba(255,255,255,0.95); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 20px; transition: all 0.3s; box-shadow: 0 4px 15px rgba(0,0,0,0.2); z-index: 1001; }
+        .modal-close:hover { background: white; transform: scale(1.1); }
+        .modal-content { padding: 25px; }
+        .modal-header { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; }
+        .modal-icon { width: 50px; height: 50px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 28px; }
+        .modal-title { font-size: 1.5rem; font-weight: 600; color: #333; }
+        .modal-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 15px; }
+        .modal-description { color: #555; line-height: 1.8; margin-bottom: 20px; }
+        .modal-info { background: #F9FAFB; border-radius: 12px; padding: 15px; }
+        .info-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #E5E7EB; }
+        .info-row:last-child { border-bottom: none; }
+        .info-label { color: #6B7280; font-size: 0.9rem; }
+        .info-value { color: #333; font-weight: 500; }
+        .check-in-btn { width: 100%; background: linear-gradient(135deg, #10B981, #34D399); color: white; border: none; padding: 15px; border-radius: 12px; font-size: 1.1rem; font-weight: 600; margin-top: 20px; cursor: pointer; transition: transform 0.3s, box-shadow 0.3s; }
+        .check-in-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4); }
+        .check-in-btn.completed { background: #9CA3AF; }
+        .footer { text-align: center; padding: 30px; color: rgba(255,255,255,0.8); font-size: 0.9rem; margin-top: 40px; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes badgeGlow { 0% { transform: scale(1); box-shadow: 0 0 0 rgba(245, 175, 25, 0); } 50% { transform: scale(1.15); box-shadow: 0 0 30px rgba(245, 175, 25, 0.8); } 100% { transform: scale(1); box-shadow: 0 0 0 rgba(245, 175, 25, 0); } }
+        @keyframes confetti-fall { 0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(720deg); opacity: 0; } }
+        .confetti { position: fixed; width: 10px; height: 10px; background: #ff6b6b; top: -20px; border-radius: 50%; pointer-events: none; z-index: 9999; animation: confetti-fall 3s linear infinite; }
+        @media (max-width: 768px) { .hero { padding: 40px 20px; } .hero h1 { font-size: 1.8rem; } .progress-header { flex-direction: column; align-items: flex-start; } .modal-image { height: 220px; } .map-spot { width: 30px; height: 30px; font-size: 14px; } }
+        @media (max-width: 480px) { body { padding: 10px; } .hero h1 { font-size: 1.5rem; } .hero p { font-size: 1rem; } .progress-section, .map-section { padding: 20px; } .campus-map { height: 200px; } .spots-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="hero"><h1>🏫 校园打卡指南</h1><p>探索校园魅力角落，记录美好青春时光</p></div>
+        <div class="progress-section">
+            <div class="progress-header"><div class="progress-title">🎯 打卡挑战进度</div><div class="achievement-badge">校园探索者</div></div>
+            <div class="progress-bar"><div class="progress-fill"></div></div>
+            <div class="progress-stats"><span>已完成: 3/8</span><span>完成4个获得「校园探索者」</span></div>
+        </div>
+        <div class="map-section">
+            <div class="map-title">🗺️ 校园打卡地图</div>
+            <div class="campus-map">
+                <div class="map-legend"><div class="legend-item"><div class="legend-dot completed"></div><span>已打卡</span></div><div class="legend-item"><div class="legend-dot pending"></div><span>未打卡</span></div></div>
+                <div class="map-spot completed" style="top: 30%; left: 20%;" data-id="0" data-name="图书馆穹顶">📚</div>
+                <div class="map-spot pending" style="top: 25%; left: 50%;" data-id="1" data-name="樱花大道">🌸</div>
+                <div class="map-spot completed" style="top: 50%; left: 65%;" data-id="2" data-name="湖心亭">🚣</div>
+                <div class="map-spot pending" style="top: 60%; left: 35%;" data-id="3" data-name="星空广场">⭐</div>
+                <div class="map-spot pending" style="top: 40%; left: 80%;" data-id="4" data-name="创客空间">🛠️</div>
+                <div class="map-spot completed" style="top: 75%; left: 25%;" data-id="5" data-name="食堂三楼天台">🍜</div>
+                <div class="map-spot pending" style="top: 35%; left: 70%;" data-id="6" data-name="校训石">🪨</div>
+                <div class="map-spot pending" style="top: 70%; left: 55%;" data-id="7" data-name="体育馆屋顶">🏃</div>
+            </div>
+        </div>
+        <div class="spots-grid"></div>
+        <div class="footer"><p>📸 记录校园美好时光 | 校园打卡指南</p></div>
+    </div>
+    <div class="modal-overlay" id="modal"><div class="modal-close" id="modalClose">×</div><div class="modal"><div class="modal-image" id="modalImage"></div><div class="modal-content"><div class="modal-header"><div class="modal-icon" id="modalIcon"></div><div class="modal-title" id="modalTitle"></div></div><div class="modal-tags" id="modalTags"></div><div class="modal-description" id="modalDescription"></div><div class="modal-info"><div class="info-row"><span class="info-label">最佳打卡时间</span><span class="info-value" id="modalTime"></span></div><div class="info-row"><span class="info-label">推荐指数</span><span class="info-value" id="modalRating"></span></div></div><button class="check-in-btn" id="checkInBtn">✅ 立即打卡</button></div></div></div>
+    <script>
+        const spotsData = [{id:0,name:"图书馆穹顶",icon:"📚",image:"https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=600&h=400&fit=crop",description:"百年历史图书馆的标志性穹顶，阳光穿透彩绘玻璃，在地面形成美丽的光斑图案。清晨时分最美，适合拍照打卡。",tags:["历史建筑","文艺必打卡"],bestTime:"清晨 6:30-8:00",rating:4.9,completed:true},{id:1,name:"樱花大道",icon:"🌸",image:"https://images.unsplash.com/photo-1525253086488-a05178759845?w=600&h=400&fit=crop",description:"每年四月，千株樱花竞相绽放，形成长达300米的粉色花廊。微风拂过，花瓣如雪飘落，浪漫至极。",tags:["季节限定","网红打卡"],bestTime:"春季 3-4月",rating:4.8,completed:false},{id:2,name:"湖心亭",icon:"🚣",image:"https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=600&h=400&fit=crop",description:"坐落于校园中心湖泊的仿古凉亭，四周荷叶田田，锦鲤成群。黄昏时分夕阳洒在湖面，美不胜收。",tags:["静心圣地","摄影推荐"],bestTime:"黄昏 17:30-19:00",rating:4.7,completed:true},{id:3,name:"星空广场",icon:"⭐",image:"https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&h=400&fit=crop",description:"广场地面镶嵌着1200颗LED灯珠，夜晚点亮时如同璀璨星河。配合音乐喷泉，营造梦幻氛围。",tags:["夜景推荐","浪漫约会"],bestTime:"夜晚 19:00-22:00",rating:4.9,completed:false},{id:4,name:"创客空间",icon:"🛠️",image:"https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&h=400&fit=crop",description:"现代化的创新创业基地，配备3D打印机、激光切割机等前沿设备。充满未来感的工业风设计。",tags:["科技感","网红实验室"],bestTime:"工作日 9:00-18:00",rating:4.6,completed:false},{id:5,name:"食堂三楼天台",icon:"🍜",image:"https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=400&fit=crop",description:"隐藏在食堂三楼的秘密花园，不仅有网红食堂美食，更能俯瞰整个校园。美食+美景双重享受。",tags:["美食打卡","校园全景"],bestTime:"午餐/晚餐时间",rating:4.8,completed:true},{id:6,name:"校训石",icon:"🪨",image:"https://images.unsplash.com/photo-1544568100-847a948585b9?w=600&h=400&fit=crop",description:"刻有校训\"知行合一\"的标志性景观石，春有樱花环绕，冬有白雪覆盖，四季皆景。",tags:["校园标志","必打卡"],bestTime:"四季皆宜",rating:4.5,completed:false},{id:7,name:"体育馆屋顶",icon:"🏃",image:"https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=400&fit=crop",description:"体育馆顶层的观景平台，可攀登至最高点俯瞰校园全景。适合运动后放松，捕捉最美日落。",tags:["运动打卡","制高点"],bestTime:"日落前 17:00-18:30",rating:4.7,completed:false}];
+        const spotsGrid = document.querySelector('.spots-grid');
+        spotsData.forEach((spot, i) => { spotsGrid.innerHTML += `<div class="spot-card" data-id="${i}"><div class="spot-image" style="background-image: url('${spot.image.replace('600','400').replace('400','300')}');"><div class="spot-icon">${spot.icon}</div><div class="spot-badge ${spot.completed?'':'pending'}">${spot.completed?'已打卡':'未打卡'}</div></div><div class="spot-content"><div class="spot-title">${spot.name}</div><div class="spot-description">${spot.description}</div><div class="spot-tags">${spot.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div></div></div>`; });
+        const modal = document.getElementById('modal'), modalClose = document.getElementById('modalClose'), modalImage = document.getElementById('modalImage'), modalIcon = document.getElementById('modalIcon'), modalTitle = document.getElementById('modalTitle'), modalTags = document.getElementById('modalTags'), modalDescription = document.getElementById('modalDescription'), modalTime = document.getElementById('modalTime'), modalRating = document.getElementById('modalRating'), checkInBtn = document.getElementById('checkInBtn');
+        let currentSpotIndex = -1;
+        function openModal(index) { const spot = spotsData[index]; currentSpotIndex = index; modalImage.style.backgroundImage = `url('${spot.image}')`; modalIcon.textContent = spot.icon; modalTitle.textContent = spot.name; modalDescription.textContent = spot.description; modalTime.textContent = spot.bestTime; modalRating.textContent = '⭐'.repeat(Math.floor(spot.rating)) + ' ' + spot.rating; modalTags.innerHTML = spot.tags.map(t => `<span class="tag">${t}</span>`).join(''); if(spot.completed){checkInBtn.textContent='✓ 已打卡';checkInBtn.classList.add('completed');checkInBtn.disabled=true;}else{checkInBtn.textContent='✅ 立即打卡';checkInBtn.classList.remove('completed');checkInBtn.disabled=false;} modal.classList.add('active'); document.body.style.overflow='hidden'; }
+        function closeModal(){modal.classList.remove('active');document.body.style.overflow='';}
+        function handleCheckIn(){if(currentSpotIndex>=0&&!spotsData[currentSpotIndex].completed){spotsData[currentSpotIndex].completed=true;document.querySelector(`.spot-card[data-id="${currentSpotIndex}"] .spot-badge`).textContent='已打卡';document.querySelector(`.spot-card[data-id="${currentSpotIndex}"] .spot-badge`).classList.remove('pending');document.querySelector(`.map-spot[data-id="${currentSpotIndex}"]`).classList.remove('pending');document.querySelector(`.map-spot[data-id="${currentSpotIndex}"]`).classList.add('completed');const c=spotsData.filter(s=>s.completed).length;document.querySelector('.progress-fill').style.width=(c/8*100)+'%';document.querySelector('.progress-stats span:first-child').textContent=`已完成: ${c}/8`;checkInBtn.textContent='✓ 已打卡';checkInBtn.classList.add('completed');checkInBtn.disabled=true;alert('🎉 打卡成功！继续探索更多精彩打卡点吧！');}}
+        document.querySelectorAll('.spot-card').forEach((c,i)=>c.addEventListener('click',()=>openModal(i)));
+        document.querySelectorAll('.map-spot').forEach((s,i)=>s.addEventListener('click',()=>openModal(i)));
+        modalClose.addEventListener('click',closeModal);
+        modal.addEventListener('click',e=>{if(e.target===modal)closeModal();});
+        checkInBtn.addEventListener('click',handleCheckIn);
+        document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('active'))closeModal();});
+    </script>
+</body>
+</html>
