@@ -3,121 +3,1555 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>校园打卡指南 - Campus Check-in Guide</title>
+    <title>校园打卡指南</title>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
-        .container { max-width: 1200px; margin: 0 auto; }
-        .hero { background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1200&h=600&fit=crop'); background-size: cover; background-position: center; border-radius: 20px; padding: 60px 40px; text-align: center; color: white; margin-bottom: 30px; animation: fadeInUp 0.8s ease; }
-        .hero h1 { font-size: 2.5rem; margin-bottom: 10px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
-        .hero p { font-size: 1.1rem; opacity: 0.9; }
-        .progress-section { background: white; border-radius: 20px; padding: 30px; margin-bottom: 30px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); animation: fadeInUp 0.8s ease 0.2s both; }
-        .progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px; }
-        .progress-title { font-size: 1.4rem; font-weight: 600; color: #333; }
-        .achievement-badge { background: linear-gradient(135deg, #f5af19 0%, #f12711 100%); color: white; padding: 8px 20px; border-radius: 25px; font-weight: 600; font-size: 0.9rem; transition: all 0.5s ease; }
-        .achievement-badge.upgrading { animation: badgeGlow 0.6s ease-in-out; }
-        .progress-bar { height: 12px; background: #f0f0f0; border-radius: 6px; overflow: hidden; margin-bottom: 10px; }
-        .progress-fill { height: 100%; background: linear-gradient(90deg, #10B981, #34D399); border-radius: 6px; transition: width 0.5s ease; width: 37.5%; }
-        .progress-stats { display: flex; justify-content: space-between; font-size: 0.9rem; color: #666; }
-        .map-section { background: white; border-radius: 20px; padding: 30px; margin-bottom: 30px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); animation: fadeInUp 0.8s ease 0.4s both; }
-        .map-title { font-size: 1.4rem; font-weight: 600; color: #333; margin-bottom: 20px; }
-        .campus-map { background: linear-gradient(145deg, #e8f5e9, #f3e5f5); border-radius: 15px; height: 250px; position: relative; overflow: hidden; }
-        .map-legend { position: absolute; top: 15px; right: 15px; background: rgba(255,255,255,0.9); padding: 12px 18px; border-radius: 10px; font-size: 0.85rem; }
-        .legend-item { display: flex; align-items: center; margin-bottom: 8px; }
-        .legend-item:last-child { margin-bottom: 0; }
-        .legend-dot { width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; }
-        .legend-dot.completed { background: #10B981; }
-        .legend-dot.pending { background: #9CA3AF; }
-        .map-spot { position: absolute; width: 36px; height: 36px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); cursor: pointer; transition: transform 0.3s, box-shadow 0.3s; }
-        .map-spot:hover { transform: scale(1.2); box-shadow: 0 6px 20px rgba(0,0,0,0.2); }
-        .map-spot:hover::after { content: attr(data-name); position: absolute; top: -40px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.85); color: white; padding: 8px 14px; border-radius: 8px; font-size: 0.8rem; white-space: nowrap; z-index: 10; opacity: 1; pointer-events: none; }
-        .map-spot:hover::before { content: ''; position: absolute; top: -10px; left: 50%; transform: translateX(-50%); border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 8px solid rgba(0,0,0,0.85); z-index: 10; opacity: 1; pointer-events: none; }
-        .map-spot.completed { border: 3px solid #10B981; }
-        .map-spot.pending { border: 3px solid #9CA3AF; }
-        .spots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; animation: fadeInUp 0.8s ease 0.6s both; }
-        .spot-card { background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,0.1); transition: transform 0.3s, box-shadow 0.3s; cursor: pointer; }
-        .spot-card:hover { transform: translateY(-8px); box-shadow: 0 20px 50px rgba(0,0,0,0.15); }
-        .spot-image { height: 180px; background-size: cover; background-position: center; position: relative; }
-        .spot-icon { position: absolute; top: 15px; left: 15px; width: 45px; height: 45px; background: rgba(255,255,255,0.95); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-        .spot-badge { position: absolute; top: 15px; right: 15px; background: #10B981; color: white; padding: 4px 12px; border-radius: 15px; font-size: 0.75rem; font-weight: 600; }
-        .spot-badge.pending { background: #9CA3AF; }
-        .spot-content { padding: 20px; }
-        .spot-title { font-size: 1.25rem; font-weight: 600; color: #333; margin-bottom: 8px; }
-        .spot-description { color: #666; font-size: 0.9rem; line-height: 1.6; margin-bottom: 15px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-        .spot-tags { display: flex; flex-wrap: wrap; gap: 8px; }
-        .tag { background: linear-gradient(135deg, #EEF2FF, #E0E7FF); color: #6366F1; padding: 4px 12px; border-radius: 15px; font-size: 0.75rem; }
-        .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); z-index: 1000; align-items: center; justify-content: center; padding: 20px; animation: fadeIn 0.3s ease; }
-        .modal-overlay.active { display: flex; }
-        .modal { background: white; border-radius: 20px; max-width: 600px; width: 100%; max-height: 90vh; overflow-y: auto; animation: slideUp 0.4s ease; position: relative; }
-        .modal-image { height: 300px; background-size: cover; background-position: center; position: relative; }
-        .modal-close { position: fixed; top: 20px; right: 20px; width: 40px; height: 40px; background: rgba(255,255,255,0.95); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 20px; transition: all 0.3s; box-shadow: 0 4px 15px rgba(0,0,0,0.2); z-index: 1001; }
-        .modal-close:hover { background: white; transform: scale(1.1); }
-        .modal-content { padding: 25px; }
-        .modal-header { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; }
-        .modal-icon { width: 50px; height: 50px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 28px; }
-        .modal-title { font-size: 1.5rem; font-weight: 600; color: #333; }
-        .modal-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 15px; }
-        .modal-description { color: #555; line-height: 1.8; margin-bottom: 20px; }
-        .modal-info { background: #F9FAFB; border-radius: 12px; padding: 15px; }
-        .info-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #E5E7EB; }
-        .info-row:last-child { border-bottom: none; }
-        .info-label { color: #6B7280; font-size: 0.9rem; }
-        .info-value { color: #333; font-weight: 500; }
-        .check-in-btn { width: 100%; background: linear-gradient(135deg, #10B981, #34D399); color: white; border: none; padding: 15px; border-radius: 12px; font-size: 1.1rem; font-weight: 600; margin-top: 20px; cursor: pointer; transition: transform 0.3s, box-shadow 0.3s; }
-        .check-in-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4); }
-        .check-in-btn.completed { background: #9CA3AF; }
-        .footer { text-align: center; padding: 30px; color: rgba(255,255,255,0.8); font-size: 0.9rem; margin-top: 40px; }
-        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes badgeGlow { 0% { transform: scale(1); box-shadow: 0 0 0 rgba(245, 175, 25, 0); } 50% { transform: scale(1.15); box-shadow: 0 0 30px rgba(245, 175, 25, 0.8); } 100% { transform: scale(1); box-shadow: 0 0 0 rgba(245, 175, 25, 0); } }
-        @keyframes confetti-fall { 0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(720deg); opacity: 0; } }
-        .confetti { position: fixed; width: 10px; height: 10px; background: #ff6b6b; top: -20px; border-radius: 50%; pointer-events: none; z-index: 9999; animation: confetti-fall 3s linear infinite; }
-        @media (max-width: 768px) { .hero { padding: 40px 20px; } .hero h1 { font-size: 1.8rem; } .progress-header { flex-direction: column; align-items: flex-start; } .modal-image { height: 220px; } .map-spot { width: 30px; height: 30px; font-size: 14px; } }
-        @media (max-width: 480px) { body { padding: 10px; } .hero h1 { font-size: 1.5rem; } .hero p { font-size: 1rem; } .progress-section, .map-section { padding: 20px; } .campus-map { height: 200px; } .spots-grid { grid-template-columns: 1fr; } }
+        /* 全局样式重置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* CSS变量定义 */
+        :root {
+            --primary-color: #4ECDC4;
+            --primary-light: #A8E6CF;
+            --secondary-color: #FF6B6B;
+            --bg-gradient-start: #E8F4F8;
+            --bg-gradient-end: #D0EBE3;
+            --card-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            --card-hover-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            --transition-fast: 0.3s ease;
+            --transition-slow: 0.5s ease;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+            min-height: 100vh;
+        }
+
+        /* 导航栏样式 */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .navbar-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--primary-color);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 200px;
+            max-width: 400px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.75rem 2.5rem 0.75rem 1rem;
+            border: 2px solid #E0E0E0;
+            border-radius: 25px;
+            font-size: 1rem;
+            transition: all var(--transition-fast);
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(78, 205, 196, 0.1);
+        }
+
+        .search-box i {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+        }
+
+        .category-filter {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .category-btn {
+            padding: 0.5rem 1rem;
+            border: 2px solid var(--primary-color);
+            background: white;
+            color: var(--primary-color);
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all var(--transition-fast);
+        }
+
+        .category-btn:hover,
+        .category-btn.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .sort-select {
+            padding: 0.5rem 1rem;
+            border: 2px solid #E0E0E0;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            background: white;
+        }
+
+        /* 主内容区域 */
+        .main-content {
+            margin-top: 100px;
+            padding: 2rem;
+            max-width: 1400px;
+            margin-left: auto;
+            margin-right: auto;
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 2rem;
+        }
+
+        /* 打卡点卡片列表 */
+        .checkin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .checkin-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .checkin-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .checkin-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: var(--card-hover-shadow);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+
+        .card-content {
+            padding: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+
+        .card-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .card-highlight {
+            font-size: 0.9rem;
+            color: #555;
+            margin-bottom: 0.75rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 0.75rem;
+            border-top: 1px solid #EEE;
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.375rem 0.75rem;
+            border: none;
+            background: #F5F5F5;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            color: #666;
+            transition: all var(--transition-fast);
+        }
+
+        .action-btn:hover {
+            background: var(--primary-light);
+            color: var(--primary-color);
+        }
+
+        .action-btn.liked {
+            background: rgba(255, 107, 107, 0.1);
+            color: var(--secondary-color);
+        }
+
+        .action-btn.favorited {
+            background: rgba(255, 215, 0, 0.1);
+            color: #FFD700;
+        }
+
+        /* 侧边栏 */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .sidebar-section {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: var(--card-shadow);
+        }
+
+        .sidebar-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .sidebar-title::before {
+            content: '';
+            width: 4px;
+            height: 20px;
+            background: var(--primary-color);
+            border-radius: 2px;
+        }
+
+        .campus-info {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .campus-logo {
+            width: 60px;
+            height: 60px;
+            background: var(--primary-color);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .campus-details h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .campus-details p {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+            text-align: center;
+        }
+
+        .stat-item {
+            background: #F8FAFB;
+            padding: 0.75rem;
+            border-radius: 8px;
+        }
+
+        .stat-value {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: #888;
+        }
+
+        .hot-list {
+            list-style: none;
+        }
+
+        .hot-item {
+            display: flex;
+            gap: 0.75rem;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #EEE;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .hot-item:last-child {
+            border-bottom: none;
+        }
+
+        .hot-item:hover {
+            background: #FAFAFA;
+        }
+
+        .hot-rank {
+            width: 24px;
+            height: 24px;
+            background: var(--secondary-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .hot-rank.top3 {
+            background: var(--primary-color);
+        }
+
+        .hot-info h4 {
+            font-size: 0.95rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .hot-info p {
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        /* 详情弹窗 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all var(--transition-slow);
+            padding: 1rem;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: scale(0.9) translateY(20px);
+            transition: all var(--transition-slow);
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-header {
+            position: relative;
+        }
+
+        .modal-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 40px;
+            height: 40px;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all var(--transition-fast);
+        }
+
+        .modal-close:hover {
+            background: rgba(0, 0, 0, 0.7);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .modal-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 0.75rem;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 16px;
+            background: var(--primary-color);
+            border-radius: 2px;
+        }
+
+        .highlight-content,
+        .tips-content {
+            font-size: 0.95rem;
+            line-height: 1.8;
+            color: #555;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #EEE;
+        }
+
+        .modal-action-btn {
+            flex: 1;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .modal-action-btn.primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .modal-action-btn.primary:hover {
+            background: #3DBDB5;
+        }
+
+        .modal-action-btn.secondary {
+            background: #F5F5F5;
+            color: #666;
+        }
+
+        .modal-action-btn.secondary:hover {
+            background: #EEE;
+        }
+
+        /* 加载状态 */
+        .loading-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #F3F3F3;
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            margin-top: 1rem;
+            color: #666;
+        }
+
+        /* 空状态 */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 4rem;
+            color: #999;
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Toast提示 */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            z-index: 2000;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* 响应式布局 */
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                order: -1;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar-container {
+                gap: 1rem;
+            }
+            
+            .search-box {
+                order: 4;
+                width: 100%;
+                max-width: none;
+            }
+            
+            .category-filter {
+                order: 3;
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .sort-select {
+                order: 5;
+            }
+            
+            .sidebar {
+                grid-template-columns: 1fr;
+            }
+            
+            .checkin-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal-content {
+                margin: 0.5rem;
+            }
+            
+            .modal-image {
+                height: 200px;
+            }
+        }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="hero"><h1>🏫 校园打卡指南</h1><p>探索校园魅力角落，记录美好青春时光</p></div>
-        <div class="progress-section">
-            <div class="progress-header"><div class="progress-title">🎯 打卡挑战进度</div><div class="achievement-badge">校园探索者</div></div>
-            <div class="progress-bar"><div class="progress-fill"></div></div>
-            <div class="progress-stats"><span>已完成: 3/8</span><span>完成4个获得「校园探索者」</span></div>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="logo">
+                <div class="logo-icon">🏫</div>
+                <span>校园打卡指南</span>
+            </div>
+            
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="搜索打卡点名称或关键词...">
+                <i>🔍</i>
+            </div>
+            
+            <div class="category-filter" id="categoryFilter">
+                <button class="category-btn active" data-category="all">全部</button>
+                <button class="category-btn" data-category="architecture">建筑风景</button>
+                <button class="category-btn" data-category="food">美食小吃</button>
+                <button class="category-btn" data-category="culture">文化地标</button>
+                <button class="category-btn" data-category="study">学习空间</button>
+                <button class="category-btn" data-category="sports">运动场所</button>
+                <button class="category-btn" data-category="entertainment">休闲娱乐</button>
+            </div>
+            
+            <select id="sortSelect" class="sort-select">
+                <option value="default">默认排序</option>
+                <option value="popularity">热度排序</option>
+                <option value="distance">距离排序</option>
+            </select>
         </div>
-        <div class="map-section">
-            <div class="map-title">🗺️ 校园打卡地图</div>
-            <div class="campus-map">
-                <div class="map-legend"><div class="legend-item"><div class="legend-dot completed"></div><span>已打卡</span></div><div class="legend-item"><div class="legend-dot pending"></div><span>未打卡</span></div></div>
-                <div class="map-spot completed" style="top: 30%; left: 20%;" data-id="0" data-name="图书馆穹顶">📚</div>
-                <div class="map-spot pending" style="top: 25%; left: 50%;" data-id="1" data-name="樱花大道">🌸</div>
-                <div class="map-spot completed" style="top: 50%; left: 65%;" data-id="2" data-name="湖心亭">🚣</div>
-                <div class="map-spot pending" style="top: 60%; left: 35%;" data-id="3" data-name="星空广场">⭐</div>
-                <div class="map-spot pending" style="top: 40%; left: 80%;" data-id="4" data-name="创客空间">🛠️</div>
-                <div class="map-spot completed" style="top: 75%; left: 25%;" data-id="5" data-name="食堂三楼天台">🍜</div>
-                <div class="map-spot pending" style="top: 35%; left: 70%;" data-id="6" data-name="校训石">🪨</div>
-                <div class="map-spot pending" style="top: 70%; left: 55%;" data-id="7" data-name="体育馆屋顶">🏃</div>
+    </nav>
+
+    <!-- 主内容区域 -->
+    <main class="main-content">
+        <!-- 打卡点卡片列表 -->
+        <section class="checkin-section">
+            <div id="loadingIndicator" class="loading-container">
+                <div class="loading-spinner"></div>
+                <div class="loading-text">正在加载打卡点...</div>
+            </div>
+            
+            <div id="checkinGrid" class="checkin-grid" style="display: none;"></div>
+            
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <div class="empty-icon">🔍</div>
+                <p>没有找到匹配的打卡点</p>
+            </div>
+        </section>
+
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <!-- 校园信息 -->
+            <div class="sidebar-section">
+                <h2 class="sidebar-title">校园信息</h2>
+                <div class="campus-info">
+                    <div class="campus-logo">🎓</div>
+                    <div class="campus-details">
+                        <h3>阳光大学</h3>
+                        <p>坐落于城市中心，环境优美</p>
+                    </div>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-value">24</div>
+                        <div class="stat-label">打卡点</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">6</div>
+                        <div class="stat-label">分类</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">5000+</div>
+                        <div class="stat-label">打卡次数</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 热门推荐 -->
+            <div class="sidebar-section">
+                <h2 class="sidebar-title">热门推荐</h2>
+                <ul id="hotList" class="hot-list"></ul>
+            </div>
+        </aside>
+    </main>
+
+    <!-- 详情弹窗 -->
+    <div id="modalOverlay" class="modal-overlay" role="dialog" aria-modal="true">
+        <div class="modal-content">
+            <div class="modal-header">
+                <img id="modalImage" class="modal-image" src="" alt="" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 300%22%3E%3Crect fill=%22%23f5f5f5%22 width=%22400%22 height=%22300%22/%3E%3Ctext fill=%22%23999%22 font-family=%22sans-serif%22 font-size=%2216px%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22%3E图片加载失败%3C/text%3E%3C/svg%3E'">
+                <button id="modalClose" class="modal-close" aria-label="关闭弹窗">✕</button>
+            </div>
+            <div class="modal-body">
+                <h2 id="modalTitle" class="modal-title"></h2>
+                <div class="modal-meta">
+                    <span class="meta-item">📍 <span id="modalLocation"></span></span>
+                    <span class="meta-item">⏰ <span id="modalTime"></span></span>
+                    <span class="meta-item">🏷️ <span id="modalCategory"></span></span>
+                </div>
+                
+                <div>
+                    <h3 class="section-title">特色亮点</h3>
+                    <p id="modalHighlight" class="highlight-content"></p>
+                </div>
+                
+                <div>
+                    <h3 class="section-title">打卡小贴士</h3>
+                    <p id="modalTips" class="tips-content"></p>
+                </div>
+                
+                <div class="modal-actions">
+                    <button id="modalLike" class="modal-action-btn secondary">
+                        <span>❤️</span> <span id="modalLikeCount">0</span>
+                    </button>
+                    <button id="modalFavorite" class="modal-action-btn secondary">
+                        <span>⭐</span> <span id="modalFavoriteCount">0</span>
+                    </button>
+                    <button id="modalShare" class="modal-action-btn primary">
+                        <span>🔗</span> 分享链接
+                    </button>
+                </div>
             </div>
         </div>
-        <div class="spots-grid"></div>
-        <div class="footer"><p>📸 记录校园美好时光 | 校园打卡指南</p></div>
     </div>
-    <div class="modal-overlay" id="modal"><div class="modal-close" id="modalClose">×</div><div class="modal"><div class="modal-image" id="modalImage"></div><div class="modal-content"><div class="modal-header"><div class="modal-icon" id="modalIcon"></div><div class="modal-title" id="modalTitle"></div></div><div class="modal-tags" id="modalTags"></div><div class="modal-description" id="modalDescription"></div><div class="modal-info"><div class="info-row"><span class="info-label">最佳打卡时间</span><span class="info-value" id="modalTime"></span></div><div class="info-row"><span class="info-label">推荐指数</span><span class="info-value" id="modalRating"></span></div></div><button class="check-in-btn" id="checkInBtn">✅ 立即打卡</button></div></div></div>
+
+    <!-- Toast提示 -->
+    <div id="toast" class="toast"></div>
+
     <script>
-        const spotsData = [{id:0,name:"图书馆穹顶",icon:"📚",image:"https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=600&h=400&fit=crop",description:"百年历史图书馆的标志性穹顶，阳光穿透彩绘玻璃，在地面形成美丽的光斑图案。清晨时分最美，适合拍照打卡。",tags:["历史建筑","文艺必打卡"],bestTime:"清晨 6:30-8:00",rating:4.9,completed:true},{id:1,name:"樱花大道",icon:"🌸",image:"https://images.unsplash.com/photo-1525253086488-a05178759845?w=600&h=400&fit=crop",description:"每年四月，千株樱花竞相绽放，形成长达300米的粉色花廊。微风拂过，花瓣如雪飘落，浪漫至极。",tags:["季节限定","网红打卡"],bestTime:"春季 3-4月",rating:4.8,completed:false},{id:2,name:"湖心亭",icon:"🚣",image:"https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=600&h=400&fit=crop",description:"坐落于校园中心湖泊的仿古凉亭，四周荷叶田田，锦鲤成群。黄昏时分夕阳洒在湖面，美不胜收。",tags:["静心圣地","摄影推荐"],bestTime:"黄昏 17:30-19:00",rating:4.7,completed:true},{id:3,name:"星空广场",icon:"⭐",image:"https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&h=400&fit=crop",description:"广场地面镶嵌着1200颗LED灯珠，夜晚点亮时如同璀璨星河。配合音乐喷泉，营造梦幻氛围。",tags:["夜景推荐","浪漫约会"],bestTime:"夜晚 19:00-22:00",rating:4.9,completed:false},{id:4,name:"创客空间",icon:"🛠️",image:"https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&h=400&fit=crop",description:"现代化的创新创业基地，配备3D打印机、激光切割机等前沿设备。充满未来感的工业风设计。",tags:["科技感","网红实验室"],bestTime:"工作日 9:00-18:00",rating:4.6,completed:false},{id:5,name:"食堂三楼天台",icon:"🍜",image:"https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=400&fit=crop",description:"隐藏在食堂三楼的秘密花园，不仅有网红食堂美食，更能俯瞰整个校园。美食+美景双重享受。",tags:["美食打卡","校园全景"],bestTime:"午餐/晚餐时间",rating:4.8,completed:true},{id:6,name:"校训石",icon:"🪨",image:"https://images.unsplash.com/photo-1544568100-847a948585b9?w=600&h=400&fit=crop",description:"刻有校训\"知行合一\"的标志性景观石，春有樱花环绕，冬有白雪覆盖，四季皆景。",tags:["校园标志","必打卡"],bestTime:"四季皆宜",rating:4.5,completed:false},{id:7,name:"体育馆屋顶",icon:"🏃",image:"https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=400&fit=crop",description:"体育馆顶层的观景平台，可攀登至最高点俯瞰校园全景。适合运动后放松，捕捉最美日落。",tags:["运动打卡","制高点"],bestTime:"日落前 17:00-18:30",rating:4.7,completed:false}];
-        const spotsGrid = document.querySelector('.spots-grid');
-        spotsData.forEach((spot, i) => { spotsGrid.innerHTML += `<div class="spot-card" data-id="${i}"><div class="spot-image" style="background-image: url('${spot.image.replace('600','400').replace('400','300')}');"><div class="spot-icon">${spot.icon}</div><div class="spot-badge ${spot.completed?'':'pending'}">${spot.completed?'已打卡':'未打卡'}</div></div><div class="spot-content"><div class="spot-title">${spot.name}</div><div class="spot-description">${spot.description}</div><div class="spot-tags">${spot.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div></div></div>`; });
-        const modal = document.getElementById('modal'), modalClose = document.getElementById('modalClose'), modalImage = document.getElementById('modalImage'), modalIcon = document.getElementById('modalIcon'), modalTitle = document.getElementById('modalTitle'), modalTags = document.getElementById('modalTags'), modalDescription = document.getElementById('modalDescription'), modalTime = document.getElementById('modalTime'), modalRating = document.getElementById('modalRating'), checkInBtn = document.getElementById('checkInBtn');
-        let currentSpotIndex = -1;
-        function openModal(index) { const spot = spotsData[index]; currentSpotIndex = index; modalImage.style.backgroundImage = `url('${spot.image}')`; modalIcon.textContent = spot.icon; modalTitle.textContent = spot.name; modalDescription.textContent = spot.description; modalTime.textContent = spot.bestTime; modalRating.textContent = '⭐'.repeat(Math.floor(spot.rating)) + ' ' + spot.rating; modalTags.innerHTML = spot.tags.map(t => `<span class="tag">${t}</span>`).join(''); if(spot.completed){checkInBtn.textContent='✓ 已打卡';checkInBtn.classList.add('completed');checkInBtn.disabled=true;}else{checkInBtn.textContent='✅ 立即打卡';checkInBtn.classList.remove('completed');checkInBtn.disabled=false;} modal.classList.add('active'); document.body.style.overflow='hidden'; }
-        function closeModal(){modal.classList.remove('active');document.body.style.overflow='';}
-        function handleCheckIn(){if(currentSpotIndex>=0&&!spotsData[currentSpotIndex].completed){spotsData[currentSpotIndex].completed=true;document.querySelector(`.spot-card[data-id="${currentSpotIndex}"] .spot-badge`).textContent='已打卡';document.querySelector(`.spot-card[data-id="${currentSpotIndex}"] .spot-badge`).classList.remove('pending');document.querySelector(`.map-spot[data-id="${currentSpotIndex}"]`).classList.remove('pending');document.querySelector(`.map-spot[data-id="${currentSpotIndex}"]`).classList.add('completed');const c=spotsData.filter(s=>s.completed).length;document.querySelector('.progress-fill').style.width=(c/8*100)+'%';document.querySelector('.progress-stats span:first-child').textContent=`已完成: ${c}/8`;checkInBtn.textContent='✓ 已打卡';checkInBtn.classList.add('completed');checkInBtn.disabled=true;alert('🎉 打卡成功！继续探索更多精彩打卡点吧！');}}
-        document.querySelectorAll('.spot-card').forEach((c,i)=>c.addEventListener('click',()=>openModal(i)));
-        document.querySelectorAll('.map-spot').forEach((s,i)=>s.addEventListener('click',()=>openModal(i)));
-        modalClose.addEventListener('click',closeModal);
-        modal.addEventListener('click',e=>{if(e.target===modal)closeModal();});
-        checkInBtn.addEventListener('click',handleCheckIn);
-        document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('active'))closeModal();});
+        // 打卡点数据 - 6大分类共24个打卡点
+        const checkinData = [
+            // 建筑风景
+            {
+                id: 1,
+                name: '图书馆主楼',
+                category: 'architecture',
+                categoryName: '建筑风景',
+                location: '校园中心区',
+                openTime: '08:00-22:00',
+                highlight: '宏伟的欧式建筑风格，白色大理石外墙，钟楼高耸入云，是校园标志性建筑之一。',
+                tips: '最佳拍摄时间是清晨日出时分，阳光洒在建筑上格外美丽。建议从图书馆前的草坪拍摄全景。',
+                image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=宏伟的欧式风格大学图书馆，白色大理石建筑，钟楼高耸，清晨阳光照射，校园草坪，青春气息&image_size=landscape_16_9',
+                popularity: 98,
+                distance: 0.5
+            },
+            {
+                id: 2,
+                name: '湖心亭',
+                category: 'architecture',
+                categoryName: '建筑风景',
+                location: '静心湖',
+                openTime: '全天开放',
+                highlight: '位于静心湖中央的仿古凉亭，红柱青瓦，倒影映在湖面，如诗如画。',
+                tips: '傍晚时分拍摄最美，可以捕捉到夕阳余晖下的湖光山色。记得带上防蚊用品。',
+                image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=中国古典风格湖心亭，红柱青瓦，倒影在平静湖面上，傍晚夕阳，校园美景&image_size=landscape_16_9',
+                popularity: 92,
+                distance: 1.2
+            },
+            {
+                id: 3,
+                name: '樱花大道',
+                category: 'architecture',
+                categoryName: '建筑风景',
+                location: '西校区',
+                openTime: '全天开放',
+                highlight: '长达500米的樱花树道，春季花开如云霞，浪漫至极。',
+                tips: '最佳观赏时间是3月底至4月初。周末人较多，建议工作日前往。',
+                image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=美丽的樱花大道，粉色樱花盛开，花瓣飘落，大学春季美景，浪漫氛围&image_size=landscape_16_9',
+                popularity: 95,
+                distance: 2.0
+            },
+            {
+                id: 4,
+                name: '科技楼',
+                category: 'architecture',
+                categoryName: '建筑风景',
+                location: '东校区',
+                openTime: '08:00-20:00',
+                highlight: '现代化玻璃幕墙建筑，造型独特，内部设有多个高科技实验室。',
+                tips: '建议从南侧广场拍摄，可以展现建筑的现代感。晚上灯光亮起时更加壮观。',
+                image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=现代化玻璃幕墙科技楼，独特几何造型，大学科技园，夜晚灯光璀璨&image_size=landscape_16_9',
+                popularity: 78,
+                distance: 1.8
+            },
+            // 美食小吃
+            {
+                id: 5,
+                name: '学子食堂',
+                category: 'food',
+                categoryName: '美食小吃',
+                location: '学生生活区',
+                openTime: '06:30-22:00',
+                highlight: '校园最大的食堂，汇聚各地美食，价格实惠，味道正宗。',
+                tips: '推荐尝试二楼的麻辣香锅和三楼的粤式点心。饭点人多，建议错峰用餐。',
+                image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=大学食堂内部，干净整洁，美食琳琅满目，学生用餐场景，热闹氛围&image_size=landscape_16_9',
+                popularity: 96,
+                distance: 0.8
+            },
+            {
+                id: 6,
+                name: '奶茶小屋',
+                category: 'food',
+                categoryName: '美食小吃',
+                location: '商业街',
+                openTime: '09:00-23:00',
+                highlight: '网红奶茶店，招牌芋泥波波奶茶每天限量供应，口感细腻。',
+                tips: '下午2点到4点是高峰期，建议提前下单或错峰购买。',
+                image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=温馨的校园奶茶店，装修精美，饮品丰富，学生休闲聚会场所&image_size=landscape_16_9',
+                popularity: 90,
+                distance: 1.0
+            },
+            {
+                id: 7,
+                name: '书香咖啡',
+                category: 'food',
+                categoryName: '美食小吃',
+                location: '图书馆一层',
+                openTime: '08:00-22:00',
+                highlight: '环境优雅的咖啡馆，适合学习和交流，咖啡香醇，甜点精致。',
+                tips: '周末座位紧张，建议早点去占位置。可以自带书籍学习。',
+                image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=大学图书馆内的咖啡馆，书香氛围，咖啡香气，学生学习场景&image_size=landscape_16_9',
+                popularity: 85,
+                distance: 0.5
+            },
+            {
+                id: 8,
+                name: '夜市小吃街',
+                category: 'food',
+                categoryName: '美食小吃',
+                location: '西校门',
+                openTime: '17:00-23:00',
+                highlight: '校园周边最热闹的小吃街，各种烧烤、串串、煎饼应有尽有。',
+                tips: '晚上人流量大，注意保管好个人物品。推荐尝试烤冷面和手抓饼。',
+                image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=热闹的校园夜市小吃街，各种美食摊位，灯光璀璨，学生逛街场景&image_size=landscape_16_9',
+                popularity: 94,
+                distance: 1.5
+            },
+            // 文化地标
+            {
+                id: 9,
+                name: '校史馆',
+                category: 'culture',
+                categoryName: '文化地标',
+                location: '行政楼旁',
+                openTime: '09:00-17:00（周一闭馆）',
+                highlight: '展示学校百年历史的展览馆，收藏了大量珍贵文物和历史照片。',
+                tips: '每周六下午有志愿者讲解，建议提前预约。参观免费，但需要携带学生证。',
+                image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=大学历史悠久的校史馆，古朴典雅，展示丰富的历史文物，文化氛围浓厚&image_size=landscape_16_9',
+                popularity: 75,
+                distance: 0.6
+            },
+            {
+                id: 10,
+                name: '艺术中心',
+                category: 'culture',
+                categoryName: '文化地标',
+                location: '南校区',
+                openTime: '09:00-21:00',
+                highlight: '现代化艺术殿堂，经常举办各类展览和演出，是校园文化活动的中心。',
+                tips: '关注学校公众号获取最新演出信息，部分演出需要提前购票。',
+                image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=现代化大学艺术中心，流线型建筑设计，玻璃幕墙，文化艺术氛围&image_size=landscape_16_9',
+                popularity: 82,
+                distance: 1.6
+            },
+            {
+                id: 11,
+                name: '名人雕像园',
+                category: 'culture',
+                categoryName: '文化地标',
+                location: '中心广场',
+                openTime: '全天开放',
+                highlight: '汇集了多位校友名人的雕像，展现学校的杰出人才和优良传统。',
+                tips: '建议从广场中心环形参观，每个雕像都配有详细介绍牌。',
+                image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=大学校园名人雕像园，绿树环绕，庄严肃穆，文化底蕴深厚&image_size=landscape_16_9',
+                popularity: 68,
+                distance: 0.4
+            },
+            {
+                id: 12,
+                name: '百年钟楼',
+                category: 'culture',
+                categoryName: '文化地标',
+                location: '北校区',
+                openTime: '08:00-18:00',
+                highlight: '建于1923年的钟楼，是学校历史最悠久的建筑之一，钟声回荡校园。',
+                tips: '整点会敲响钟声，建议在整点前到达聆听。登楼需遵守参观规定。',
+                image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=古老的百年钟楼，红砖建筑，历史悠久，大学标志性建筑，钟声回荡&image_size=landscape_16_9',
+                popularity: 88,
+                distance: 1.3
+            },
+            // 学习空间
+            {
+                id: 13,
+                name: '自习室',
+                category: 'study',
+                categoryName: '学习空间',
+                location: '图书馆B区',
+                openTime: '07:00-23:00',
+                highlight: '宽敞明亮的自习区域，配备舒适座椅和充足电源，学习氛围浓厚。',
+                tips: '考试周座位紧张，建议早上7点前去占座。记得带校园卡进入。',
+                image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=安静明亮的大学自习室，学生认真学习，书架整齐，学习氛围浓厚&image_size=landscape_16_9',
+                popularity: 91,
+                distance: 0.5
+            },
+            {
+                id: 14,
+                name: '研讨室',
+                category: 'study',
+                categoryName: '学习空间',
+                location: '图书馆C区',
+                openTime: '08:00-22:00',
+                highlight: '小组讨论专用空间，配备白板和多媒体设备，适合项目小组使用。',
+                tips: '需要提前在网上预约，每次使用不超过4小时。保持室内整洁。',
+                image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=现代化大学研讨室，小组讨论场景，白板书写，团队协作&image_size=landscape_16_9',
+                popularity: 72,
+                distance: 0.5
+            },
+            {
+                id: 15,
+                name: '数字资源中心',
+                category: 'study',
+                categoryName: '学习空间',
+                location: '图书馆A区',
+                openTime: '08:00-22:00',
+                highlight: '配备高性能电脑和专业软件，提供海量电子资源和数据库访问。',
+                tips: '使用电脑需要刷校园卡，高峰期建议排队等候。',
+                image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=大学数字资源中心，高性能电脑设备，学生查阅资料，现代科技感&image_size=landscape_16_9',
+                popularity: 65,
+                distance: 0.5
+            },
+            {
+                id: 16,
+                name: '湖畔书吧',
+                category: 'study',
+                categoryName: '学习空间',
+                location: '静心湖畔',
+                openTime: '08:00-20:00',
+                highlight: '临湖而建的阅读空间，窗外就是美丽的湖景，适合阅读和放松。',
+                tips: '座位有限，建议携带轻便书籍。夏天注意防晒。',
+                image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=湖畔书吧，临湖而建，窗外湖光山色，宁静阅读环境，休闲学习&image_size=landscape_16_9',
+                popularity: 80,
+                distance: 1.2
+            },
+            // 运动场所
+            {
+                id: 17,
+                name: '体育馆',
+                category: 'sports',
+                categoryName: '运动场所',
+                location: '东校区',
+                openTime: '06:30-22:00',
+                highlight: '大型综合性体育馆，内设篮球场、羽毛球场、游泳馆等多个运动场地。',
+                tips: '场地需要提前预约，游泳馆需携带泳具。注意运动安全。',
+                image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=现代化大学体育馆，室内篮球场，运动设施齐全，学生运动场景&image_size=landscape_16_9',
+                popularity: 86,
+                distance: 1.8
+            },
+            {
+                id: 18,
+                name: '田径场',
+                category: 'sports',
+                categoryName: '运动场所',
+                location: '西校区',
+                openTime: '06:00-22:00',
+                highlight: '标准400米跑道和足球场，是晨跑和傍晚锻炼的热门地点。',
+                tips: '早晨6-8点人最多，建议想安静跑步的同学可以稍晚些来。',
+                image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=大学田径场，标准跑道，学生晨跑锻炼，阳光明媚，活力四射&image_size=landscape_16_9',
+                popularity: 89,
+                distance: 2.0
+            },
+            {
+                id: 19,
+                name: '健身房',
+                category: 'sports',
+                categoryName: '运动场所',
+                location: '体育馆负一层',
+                openTime: '07:00-22:00',
+                highlight: '配备齐全的健身器材，包括力量训练区和有氧区，24小时开放。',
+                tips: '高峰期是晚上7-9点，建议错峰锻炼。使用器材后记得归位。',
+                image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=大学健身房，健身器材齐全，学生锻炼身体，健康活力&image_size=landscape_16_9',
+                popularity: 84,
+                distance: 1.8
+            },
+            {
+                id: 20,
+                name: '网球场',
+                category: 'sports',
+                categoryName: '运动场所',
+                location: '南校区',
+                openTime: '08:00-21:00',
+                highlight: '室外网球场，场地平整，环境优美，适合网球爱好者。',
+                tips: '需要提前预约，每次使用2小时。自备球拍和球。',
+                image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=大学室外网球场，绿色场地，学生打网球，阳光运动，活力青春&image_size=landscape_16_9',
+                popularity: 70,
+                distance: 1.6
+            },
+            // 休闲娱乐
+            {
+                id: 21,
+                name: '电影院',
+                category: 'entertainment',
+                categoryName: '休闲娱乐',
+                location: '大学生活动中心',
+                openTime: '10:00-22:00',
+                highlight: '校园内的小型电影院，上映最新电影，票价实惠，是周末休闲的好去处。',
+                tips: '每周三有特价电影日，学生票更加优惠。建议提前购票选座。',
+                image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=大学电影院，舒适座椅，最新电影放映，学生休闲娱乐场所&image_size=landscape_16_9',
+                popularity: 87,
+                distance: 0.9
+            },
+            {
+                id: 22,
+                name: '游戏室',
+                category: 'entertainment',
+                categoryName: '休闲娱乐',
+                location: '大学生活动中心',
+                openTime: '10:00-23:00',
+                highlight: '配备各类游戏机和桌游，是同学聚会和放松的好地方。',
+                tips: '周末人较多，建议组队前往。部分游戏需要押金。',
+                image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=大学游戏室，各类游戏机，学生娱乐休闲，欢乐氛围&image_size=landscape_16_9',
+                popularity: 83,
+                distance: 0.9
+            },
+            {
+                id: 23,
+                name: '草坪广场',
+                category: 'entertainment',
+                categoryName: '休闲娱乐',
+                location: '中心广场',
+                openTime: '全天开放',
+                highlight: '广阔的草坪区域，适合野餐、放风筝、晒太阳，是校园最受欢迎的休闲场所。',
+                tips: '天气好的时候人很多，建议早点去占位置。记得带走垃圾保持整洁。',
+                image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=大学校园草坪广场，学生休闲野餐，阳光明媚，青春洋溢，风筝飞舞&image_size=landscape_16_9',
+                popularity: 93,
+                distance: 0.4
+            },
+            {
+                id: 24,
+                name: '音乐会广场',
+                category: 'entertainment',
+                categoryName: '休闲娱乐',
+                location: '艺术中心前',
+                openTime: '全天开放',
+                highlight: '经常举办露天音乐会和文艺演出，是校园文化生活的重要场所。',
+                tips: '关注学校公告获取演出信息，部分活动需要提前占位。',
+                image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=大学露天音乐会广场，学生观看演出，舞台灯光，热闹氛围&image_size=landscape_16_9',
+                popularity: 81,
+                distance: 1.6
+            }
+        ];
+
+        // DOM元素引用
+        const searchInput = document.getElementById('searchInput');
+        const categoryFilter = document.getElementById('categoryFilter');
+        const sortSelect = document.getElementById('sortSelect');
+        const checkinGrid = document.getElementById('checkinGrid');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const emptyState = document.getElementById('emptyState');
+        const hotList = document.getElementById('hotList');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const modalClose = document.getElementById('modalClose');
+        const modalLike = document.getElementById('modalLike');
+        const modalFavorite = document.getElementById('modalFavorite');
+        const modalShare = document.getElementById('modalShare');
+        const toast = document.getElementById('toast');
+
+        // 本地存储键名
+        const LIKED_KEY = 'checkin_liked';
+        const FAVORITE_KEY = 'checkin_favorite';
+
+        // 当前选中的分类和排序方式
+        let currentCategory = 'all';
+        let currentSort = 'default';
+        let currentSearch = '';
+        let currentModalData = null;
+
+        // 初始化页面
+        function init() {
+            // 加载本地存储数据
+            loadLocalStorage();
+            
+            // 渲染热门推荐
+            renderHotList();
+            
+            // 模拟加载延迟后渲染列表
+            setTimeout(() => {
+                renderCheckinList();
+            }, 800);
+            
+            // 绑定事件监听
+            bindEvents();
+        }
+
+        // 加载本地存储数据
+        function loadLocalStorage() {
+            if (!localStorage.getItem(LIKED_KEY)) {
+                localStorage.setItem(LIKED_KEY, JSON.stringify({}));
+            }
+            if (!localStorage.getItem(FAVORITE_KEY)) {
+                localStorage.setItem(FAVORITE_KEY, JSON.stringify({}));
+            }
+        }
+
+        // 获取点赞状态
+        function getLikedStatus(id) {
+            const liked = JSON.parse(localStorage.getItem(LIKED_KEY));
+            return liked[id] || false;
+        }
+
+        // 获取收藏状态
+        function getFavoriteStatus(id) {
+            const favorite = JSON.parse(localStorage.getItem(FAVORITE_KEY));
+            return favorite[id] || false;
+        }
+
+        // 获取点赞数
+        function getLikeCount(id) {
+            const data = checkinData.find(item => item.id === id);
+            const liked = JSON.parse(localStorage.getItem(LIKED_KEY));
+            // 基础热度 + 额外点赞数
+            return data ? data.popularity + (liked[id] ? 1 : 0) : 0;
+        }
+
+        // 获取收藏数
+        function getFavoriteCount(id) {
+            const data = checkinData.find(item => item.id === id);
+            const favorite = JSON.parse(localStorage.getItem(FAVORITE_KEY));
+            // 基础热度的一半作为收藏基数
+            return data ? Math.floor(data.popularity / 2) + (favorite[id] ? 1 : 0) : 0;
+        }
+
+        // 切换点赞状态
+        function toggleLike(id) {
+            const liked = JSON.parse(localStorage.getItem(LIKED_KEY));
+            liked[id] = !liked[id];
+            localStorage.setItem(LIKED_KEY, JSON.stringify(liked));
+            return liked[id];
+        }
+
+        // 切换收藏状态
+        function toggleFavorite(id) {
+            const favorite = JSON.parse(localStorage.getItem(FAVORITE_KEY));
+            favorite[id] = !favorite[id];
+            localStorage.setItem(FAVORITE_KEY, JSON.stringify(favorite));
+            return favorite[id];
+        }
+
+        // 绑定事件监听
+        function bindEvents() {
+            // 搜索输入事件
+            searchInput.addEventListener('input', debounce((e) => {
+                currentSearch = e.target.value.toLowerCase();
+                renderCheckinList();
+            }, 300));
+
+            // 分类筛选点击事件
+            categoryFilter.addEventListener('click', (e) => {
+                if (e.target.classList.contains('category-btn')) {
+                    // 移除所有活动状态
+                    categoryFilter.querySelectorAll('.category-btn').forEach(btn => {
+                        btn.classList.remove('active');
+                    });
+                    // 设置当前按钮为活动状态
+                    e.target.classList.add('active');
+                    currentCategory = e.target.dataset.category;
+                    renderCheckinList();
+                }
+            });
+
+            // 排序选择事件
+            sortSelect.addEventListener('change', (e) => {
+                currentSort = e.target.value;
+                renderCheckinList();
+            });
+
+            // 弹窗关闭事件
+            modalClose.addEventListener('click', closeModal);
+            modalOverlay.addEventListener('click', (e) => {
+                if (e.target === modalOverlay) {
+                    closeModal();
+                }
+            });
+
+            // 弹窗点赞按钮
+            modalLike.addEventListener('click', () => {
+                if (currentModalData) {
+                    const isLiked = toggleLike(currentModalData.id);
+                    updateModalActions();
+                    showToast(isLiked ? '❤️ 点赞成功' : '取消点赞');
+                }
+            });
+
+            // 弹窗收藏按钮
+            modalFavorite.addEventListener('click', () => {
+                if (currentModalData) {
+                    const isFavorited = toggleFavorite(currentModalData.id);
+                    updateModalActions();
+                    showToast(isFavorited ? '⭐ 收藏成功' : '取消收藏');
+                }
+            });
+
+            // 分享按钮
+            modalShare.addEventListener('click', () => {
+                if (currentModalData) {
+                    shareLink(currentModalData);
+                }
+            });
+
+            // 页面滚动事件 - 淡入效果
+            window.addEventListener('scroll', handleScroll);
+
+            // 键盘事件 - ESC关闭弹窗
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && modalOverlay.classList.contains('active')) {
+                    closeModal();
+                }
+            });
+        }
+
+        // Toast提示函数
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        // 防抖函数
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        // 页面滚动处理 - 元素淡入效果
+        function handleScroll() {
+            const cards = document.querySelectorAll('.checkin-card');
+            cards.forEach(card => {
+                const rect = card.getBoundingClientRect();
+                const windowHeight = window.innerHeight;
+                if (rect.top < windowHeight * 0.85 && !card.classList.contains('visible')) {
+                    card.classList.add('visible');
+                }
+            });
+        }
+
+        // 过滤和排序数据
+        function filterAndSortData() {
+            let filtered = [...checkinData];
+            
+            // 分类筛选
+            if (currentCategory !== 'all') {
+                filtered = filtered.filter(item => item.category === currentCategory);
+            }
+            
+            // 搜索过滤
+            if (currentSearch) {
+                filtered = filtered.filter(item => 
+                    item.name.toLowerCase().includes(currentSearch) ||
+                    item.highlight.toLowerCase().includes(currentSearch) ||
+                    item.location.toLowerCase().includes(currentSearch)
+                );
+            }
+            
+            // 排序
+            switch (currentSort) {
+                case 'popularity':
+                    filtered.sort((a, b) => getLikeCount(b.id) - getLikeCount(a.id));
+                    break;
+                case 'distance':
+                    filtered.sort((a, b) => a.distance - b.distance);
+                    break;
+                default:
+                    // 默认按ID排序
+                    filtered.sort((a, b) => a.id - b.id);
+            }
+            
+            return filtered;
+        }
+
+        // 渲染打卡点列表
+        function renderCheckinList() {
+            // 显示加载状态
+            loadingIndicator.style.display = 'flex';
+            checkinGrid.style.display = 'none';
+            emptyState.style.display = 'none';
+            
+            // 模拟加载延迟
+            setTimeout(() => {
+                const data = filterAndSortData();
+                
+                if (data.length === 0) {
+                    loadingIndicator.style.display = 'none';
+                    emptyState.style.display = 'flex';
+                    return;
+                }
+                
+                checkinGrid.innerHTML = data.map(item => createCardHTML(item)).join('');
+                
+                // 添加点击事件
+                checkinGrid.querySelectorAll('.checkin-card').forEach((card, index) => {
+                    card.style.transitionDelay = `${index * 0.05}s`;
+                    card.addEventListener('click', () => {
+                        openModal(data[index]);
+                    });
+                    
+                    // 点赞按钮
+                    const likeBtn = card.querySelector('.like-btn');
+                    likeBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const isLiked = toggleLike(data[index].id);
+                        likeBtn.classList.toggle('liked', isLiked);
+                        likeBtn.querySelector('span:first-child').textContent = isLiked ? '❤️' : '🤍';
+                        likeBtn.querySelector('span:last-child').textContent = getLikeCount(data[index].id);
+                        showToast(isLiked ? '❤️ 点赞成功' : '取消点赞');
+                    });
+                    
+                    // 收藏按钮
+                    const favoriteBtn = card.querySelector('.favorite-btn');
+                    favoriteBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const isFavorited = toggleFavorite(data[index].id);
+                        favoriteBtn.classList.toggle('favorited', isFavorited);
+                        favoriteBtn.querySelector('span:first-child').textContent = isFavorited ? '⭐' : '☆';
+                        favoriteBtn.querySelector('span:last-child').textContent = getFavoriteCount(data[index].id);
+                        showToast(isFavorited ? '⭐ 收藏成功' : '取消收藏');
+                    });
+                });
+                
+                loadingIndicator.style.display = 'none';
+                checkinGrid.style.display = 'grid';
+                
+                // 触发一次滚动检测以显示初始可见卡片
+                handleScroll();
+            }, 300);
+        }
+
+        // 创建卡片HTML
+        function createCardHTML(item) {
+            const isLiked = getLikedStatus(item.id);
+            const isFavorited = getFavoriteStatus(item.id);
+            const likeCount = getLikeCount(item.id);
+            const favoriteCount = getFavoriteCount(item.id);
+            
+            return `
+                <div class="checkin-card">
+                    <img src="${item.image}" alt="${item.name}" class="card-image" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 300 180%22%3E%3Crect fill=%22%23f5f5f5%22 width=%22300%22 height=%22180%22/%3E%3Ctext fill=%22%23999%22 font-family=%22sans-serif%22 font-size=%2214px%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22%3E图片加载失败%3C/text%3E%3C/svg%3E'">
+                    <div class="card-content">
+                        <h3 class="card-title">${item.name}</h3>
+                        <div class="card-meta">
+                            <span class="meta-item">📍 ${item.location}</span>
+                            <span class="meta-item">⏰ ${item.openTime}</span>
+                        </div>
+                        <p class="card-highlight">${item.highlight}</p>
+                        <div class="card-actions">
+                            <button class="action-btn like-btn ${isLiked ? 'liked' : ''}" aria-label="${isLiked ? '取消点赞' : '点赞'}">
+                                <span>${isLiked ? '❤️' : '🤍'}</span>
+                                <span>${likeCount}</span>
+                            </button>
+                            <button class="action-btn favorite-btn ${isFavorited ? 'favorited' : ''}" aria-label="${isFavorited ? '取消收藏' : '收藏'}">
+                                <span>${isFavorited ? '⭐' : '☆'}</span>
+                                <span>${favoriteCount}</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 渲染热门推荐列表
+        function renderHotList() {
+            // 按热度排序取前5
+            const hotData = [...checkinData].sort((a, b) => b.popularity - a.popularity).slice(0, 5);
+            
+            hotList.innerHTML = hotData.map((item, index) => `
+                <li class="hot-item" data-id="${item.id}">
+                    <span class="hot-rank ${index < 3 ? 'top3' : ''}">${index + 1}</span>
+                    <div class="hot-info">
+                        <h4>${item.name}</h4>
+                        <p>${item.location}</p>
+                    </div>
+                </li>
+            `).join('');
+            
+            // 热门列表点击事件
+            hotList.querySelectorAll('.hot-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const id = parseInt(item.dataset.id);
+                    const data = checkinData.find(d => d.id === id);
+                    if (data) {
+                        openModal(data);
+                    }
+                });
+            });
+        }
+
+        // 打开详情弹窗
+        function openModal(data) {
+            currentModalData = data;
+            
+            document.getElementById('modalImage').src = data.image;
+            document.getElementById('modalTitle').textContent = data.name;
+            document.getElementById('modalLocation').textContent = data.location;
+            document.getElementById('modalTime').textContent = data.openTime;
+            document.getElementById('modalCategory').textContent = data.categoryName;
+            document.getElementById('modalHighlight').textContent = data.highlight;
+            document.getElementById('modalTips').textContent = data.tips;
+            
+            updateModalActions();
+            
+            modalOverlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // 更新弹窗操作按钮状态
+        function updateModalActions() {
+            if (!currentModalData) return;
+            
+            const isLiked = getLikedStatus(currentModalData.id);
+            const isFavorited = getFavoriteStatus(currentModalData.id);
+            const likeCount = getLikeCount(currentModalData.id);
+            const favoriteCount = getFavoriteCount(currentModalData.id);
+            
+            modalLike.textContent = '';
+            modalLike.innerHTML = `<span>${isLiked ? '❤️' : '🤍'}</span> <span>${likeCount}</span>`;
+            
+            modalFavorite.textContent = '';
+            modalFavorite.innerHTML = `<span>${isFavorited ? '⭐' : '☆'}</span> <span>${favoriteCount}</span>`;
+        }
+
+        // 关闭弹窗
+        function closeModal() {
+            modalOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+            currentModalData = null;
+        }
+
+        // 分享链接功能
+        function shareLink(data) {
+            const shareUrl = `${window.location.origin}${window.location.pathname}?id=${data.id}`;
+            const shareText = `快来打卡「${data.name}」！${data.highlight.substring(0, 30)}...`;
+            
+            if (navigator.share) {
+                // 使用原生分享API
+                navigator.share({
+                    title: data.name,
+                    text: shareText,
+                    url: shareUrl
+                }).then(() => {
+                    showToast('分享成功！');
+                }).catch(() => {
+                    // 用户取消分享
+                });
+            } else {
+                // 复制链接到剪贴板
+                navigator.clipboard.writeText(shareUrl).then(() => {
+                    showToast('🔗 链接已复制到剪贴板');
+                }).catch(() => {
+                    // 降级方案：显示链接
+                    const tempInput = document.createElement('input');
+                    tempInput.value = shareUrl;
+                    document.body.appendChild(tempInput);
+                    tempInput.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(tempInput);
+                    showToast('🔗 链接已复制到剪贴板');
+                });
+            }
+        }
+
+        // 处理URL参数（分享链接打开）
+        function handleUrlParams() {
+            const params = new URLSearchParams(window.location.search);
+            const id = params.get('id');
+            if (id) {
+                const data = checkinData.find(d => d.id === parseInt(id));
+                if (data) {
+                    // 延迟打开弹窗，等待页面加载完成
+                    setTimeout(() => {
+                        openModal(data);
+                    }, 500);
+                }
+            }
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            init();
+            handleUrlParams();
+        });
     </script>
 </body>
 </html>
