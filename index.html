@@ -180,6 +180,71 @@
             width: 100%;
             height: 180px;
             object-fit: cover;
+            transition: opacity 0.3s ease;
+        }
+
+        /* 懒加载图片容器 */
+        .lazy-image-container {
+            position: relative;
+            overflow: hidden;
+            background: #f5f5f5;
+        }
+
+        .lazy-image-container .card-image {
+            opacity: 0;
+        }
+
+        .lazy-image-container .card-image.loaded {
+            opacity: 1;
+        }
+
+        /* 加载占位符 */
+        .lazy-placeholder {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+
+        .lazy-placeholder.hidden {
+            display: none;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* 加载失败状态 */
+        .lazy-image-container.error .card-image {
+            display: none;
+        }
+
+        .lazy-error {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #fafafa;
+            color: #999;
+            font-size: 0.9rem;
+        }
+
+        .lazy-error-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
         }
 
         .card-content {
@@ -563,6 +628,52 @@
             100% { transform: rotate(360deg); }
         }
 
+        /* 点赞动画 */
+        @keyframes bounce {
+            0% { transform: scale(1); }
+            30% { transform: scale(1.4); }
+            50% { transform: scale(1.1); }
+            70% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.7); }
+            70% { box-shadow: 0 0 0 8px rgba(255, 107, 107, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0); }
+        }
+
+        @keyframes star-spin {
+            0% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(180deg) scale(1.3); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+
+        @keyframes number-bounce {
+            0% { transform: translateY(0); }
+            25% { transform: translateY(-5px); }
+            50% { transform: translateY(2px); }
+            75% { transform: translateY(-2px); }
+            100% { transform: translateY(0); }
+        }
+
+        /* 动画类 */
+        .animate-bounce {
+            animation: bounce 0.4s ease;
+        }
+
+        .animate-pulse {
+            animation: pulse 0.6s ease;
+        }
+
+        .animate-star-spin {
+            animation: star-spin 0.5s ease;
+        }
+
+        .animate-number-bounce {
+            animation: number-bounce 0.4s ease;
+        }
+
         .loading-text {
             margin-top: 1rem;
             color: #666;
@@ -585,7 +696,7 @@
         /* Toast提示 */
         .toast {
             position: fixed;
-            bottom: 2rem;
+            bottom: 5rem;
             left: 50%;
             transform: translateX(-50%) translateY(100px);
             background: rgba(0, 0, 0, 0.8);
@@ -596,11 +707,635 @@
             z-index: 2000;
             opacity: 0;
             transition: all 0.3s ease;
+            max-width: 90%;
+            text-align: center;
         }
 
         .toast.show {
             opacity: 1;
             transform: translateX(-50%) translateY(0);
+        }
+
+        /* 页面滚动进度条 */
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 3px;
+            background: var(--primary-color);
+            z-index: 1000;
+            transition: width 0.1s ease;
+        }
+
+        /* 返回顶部按钮 */
+        .back-to-top {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 50px;
+            height: 50px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            z-index: 1000;
+            box-shadow: var(--card-shadow);
+        }
+
+        .back-to-top:hover {
+            background: #3DBDB5;
+            box-shadow: var(--card-hover-shadow);
+            transform: translateY(0) scale(1.05);
+        }
+
+        .back-to-top.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        /* 留言板样式 */
+        .comments-section {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #EEE;
+        }
+
+        .comments-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .comments-title::before {
+            content: '';
+            width: 4px;
+            height: 16px;
+            background: var(--primary-color);
+            border-radius: 2px;
+        }
+
+        /* 留言表单 */
+        .comment-form {
+            background: #F8FAFB;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 0.75rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 0.25rem;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.5rem;
+            border: 2px solid #E0E0E0;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            transition: all var(--transition-fast);
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(78, 205, 196, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+            max-height: 200px;
+        }
+
+        /* 表单验证状态 */
+        .form-group input.error,
+        .form-group textarea.error {
+            border-color: var(--secondary-color);
+        }
+
+        .error-message {
+            color: var(--secondary-color);
+            font-size: 0.8rem;
+            margin-top: 0.25rem;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            background: #3DBDB5;
+        }
+
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .submit-btn.loading {
+            position: relative;
+        }
+
+        .submit-btn.loading::after {
+            content: '';
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            position: absolute;
+        }
+
+        /* 留言列表 */
+        .comments-list {
+            list-style: none;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .comment-item {
+            background: white;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 0.75rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            transition: all var(--transition-fast);
+        }
+
+        .comment-item:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .comment-nickname {
+            font-weight: bold;
+            color: #333;
+            font-size: 0.95rem;
+        }
+
+        .comment-time {
+            font-size: 0.8rem;
+            color: #999;
+        }
+
+        .comment-content {
+            font-size: 0.9rem;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .comment-delete {
+            font-size: 0.75rem;
+            color: #999;
+            cursor: pointer;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            transition: all var(--transition-fast);
+        }
+
+        .comment-delete:hover {
+            background: #F5F5F5;
+            color: var(--secondary-color);
+        }
+
+        /* 成功提示 */
+        .success-message {
+            background: rgba(78, 205, 196, 0.1);
+            color: var(--primary-color);
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            display: none;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .success-message.show {
+            display: flex;
+        }
+
+        /* 空留言状态 */
+        .empty-comments {
+            text-align: center;
+            padding: 2rem;
+            color: #999;
+        }
+
+        .empty-comments-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Lightbox样式 */
+        .lightbox-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all var(--transition-slow);
+            cursor: zoom-out;
+        }
+
+        .lightbox-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .lightbox-content {
+            position: relative;
+            max-width: 90vw;
+            max-height: 90vh;
+            cursor: default;
+        }
+
+        .lightbox-image {
+            max-width: 100%;
+            max-height: 90vh;
+            border-radius: 8px;
+            user-select: none;
+            transition: transform 0.3s ease;
+        }
+
+        /* 左右切换按钮 */
+        .lightbox-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .lightbox-nav:hover {
+            background: rgba(255, 255, 255, 0.4);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .lightbox-nav:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .lightbox-prev {
+            left: -60px;
+        }
+
+        .lightbox-next {
+            right: -60px;
+        }
+
+        /* 图片指示器 */
+        .lightbox-indicator {
+            position: absolute;
+            bottom: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 0.9rem;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+        }
+
+        /* 关闭按钮 */
+        .lightbox-close {
+            position: absolute;
+            top: -45px;
+            right: 0;
+            width: 35px;
+            height: 35px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lightbox-close:hover {
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        /* 手势滑动相关 */
+        .lightbox-content.swipe-left {
+            animation: slideLeft 0.3s ease;
+        }
+
+        .lightbox-content.swipe-right {
+            animation: slideRight 0.3s ease;
+        }
+
+        @keyframes slideLeft {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(-20px); opacity: 0.5; }
+        }
+
+        @keyframes slideRight {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(20px); opacity: 0.5; }
+        }
+
+        /* 分享弹窗样式 */
+        .share-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2500;
+            opacity: 0;
+            visibility: hidden;
+            transition: all var(--transition-slow);
+            padding: 1rem;
+        }
+
+        .share-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .share-modal {
+            background: white;
+            border-radius: 20px;
+            max-width: 400px;
+            width: 100%;
+            overflow: hidden;
+            transform: scale(0.9) translateY(20px);
+            transition: all var(--transition-slow);
+        }
+
+        .share-overlay.active .share-modal {
+            transform: scale(1) translateY(0);
+        }
+
+        .share-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #3DBDB5 100%);
+            padding: 1.5rem;
+            text-align: center;
+            color: white;
+        }
+
+        .share-header h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .share-header p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .share-preview {
+            padding: 1rem;
+            border-bottom: 1px solid #EEE;
+        }
+
+        .share-card {
+            background: #F8FAFB;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #E0E0E0;
+        }
+
+        .share-card-image {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+        }
+
+        .share-card-content {
+            padding: 0.75rem;
+        }
+
+        .share-card-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 0.25rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .share-card-desc {
+            font-size: 0.85rem;
+            color: #666;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .share-options {
+            padding: 1rem;
+        }
+
+        .share-option {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem 1rem;
+            border: 2px solid #E0E0E0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            margin-bottom: 0.75rem;
+        }
+
+        .share-option:last-child {
+            margin-bottom: 0;
+        }
+
+        .share-option:hover {
+            border-color: var(--primary-color);
+            background: rgba(78, 205, 196, 0.05);
+        }
+
+        .share-option:active {
+            transform: scale(0.98);
+        }
+
+        .share-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .share-icon.copy {
+            background: #E3F2FD;
+            color: #1976D2;
+        }
+
+        .share-icon.qrcode {
+            background: #E8F5E9;
+            color: #388E3C;
+        }
+
+        .share-icon.system {
+            background: #FFF3E0;
+            color: #F57C00;
+        }
+
+        .share-option-content {
+            flex: 1;
+        }
+
+        .share-option-title {
+            font-weight: bold;
+            color: #333;
+            font-size: 0.95rem;
+        }
+
+        .share-option-desc {
+            font-size: 0.8rem;
+            color: #999;
+        }
+
+        .share-close {
+            padding: 0.75rem 1rem;
+            text-align: center;
+            color: #999;
+            cursor: pointer;
+            transition: color var(--transition-fast);
+        }
+
+        .share-close:hover {
+            color: #666;
+        }
+
+        /* 页脚样式 */
+        .footer {
+            background: white;
+            padding: 2rem;
+            margin-top: 2rem;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .footer-link {
+            text-decoration: none;
+            color: #666;
+            font-size: 0.95rem;
+            transition: color var(--transition-fast);
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .footer-link:hover {
+            color: var(--primary-color);
+        }
+
+        /* 导航链接样式 */
+        .nav-link {
+            text-decoration: none;
+            color: #666;
+            font-size: 0.95rem;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+        }
+
+        .nav-link:hover {
+            color: var(--primary-color);
+            background: rgba(78, 205, 196, 0.1);
+        }
+
+        .footer-copyright {
+            color: #999;
+            font-size: 0.9rem;
         }
 
         /* 响应式布局 */
@@ -618,23 +1353,42 @@
 
         @media (max-width: 768px) {
             .navbar-container {
-                gap: 1rem;
+                gap: 0.5rem;
+                flex-wrap: wrap;
+            }
+            
+            .logo {
+                order: 1;
+                flex: 1;
+            }
+            
+            .nav-link {
+                order: 2;
+                padding: 0.375rem 0.75rem;
+                font-size: 0.85rem;
             }
             
             .search-box {
-                order: 4;
+                order: 3;
                 width: 100%;
                 max-width: none;
             }
             
             .category-filter {
-                order: 3;
+                order: 4;
                 width: 100%;
                 justify-content: center;
+                gap: 0.375rem;
+            }
+            
+            .category-btn {
+                padding: 0.375rem 0.75rem;
+                font-size: 0.8rem;
             }
             
             .sort-select {
                 order: 5;
+                width: 100%;
             }
             
             .sidebar {
@@ -656,6 +1410,12 @@
     </style>
 </head>
 <body>
+    <!-- 页面滚动进度条 -->
+    <div id="scrollProgress" class="scroll-progress"></div>
+    
+    <!-- 返回顶部按钮 -->
+    <button id="backToTop" class="back-to-top" aria-label="返回顶部">↑</button>
+    
     <!-- 导航栏 -->
     <nav class="navbar">
         <div class="navbar-container">
@@ -663,6 +1423,10 @@
                 <div class="logo-icon">🏫</div>
                 <span>校园打卡指南</span>
             </div>
+            
+            <a href="resume.html" class="nav-link">
+                👤 关于站长
+            </a>
             
             <div class="search-box">
                 <input type="text" id="searchInput" placeholder="搜索打卡点名称或关键词...">
@@ -765,6 +1529,41 @@
                     <p id="modalTips" class="tips-content"></p>
                 </div>
                 
+                <!-- 留言板 -->
+                <div class="comments-section" id="commentsSection">
+                    <h3 class="comments-title">
+                        <span>💬</span> 留言板
+                        <span id="commentsCount">(0)</span>
+                    </h3>
+                    
+                    <!-- 成功提示 -->
+                    <div id="successMessage" class="success-message">
+                        <span>✓</span> 留言发表成功！
+                    </div>
+                    
+                    <!-- 留言表单 -->
+                    <form id="commentForm" class="comment-form">
+                        <div class="form-group">
+                            <label for="commentNickname">昵称</label>
+                            <input type="text" id="commentNickname" placeholder="请输入您的昵称（1-20字符）" maxlength="20">
+                            <div id="nicknameError" class="error-message">请输入昵称（1-20字符）</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="commentContent">留言内容</label>
+                            <textarea id="commentContent" placeholder="请输入留言内容（1-500字符）" maxlength="500"></textarea>
+                            <div id="contentError" class="error-message">请输入留言内容（1-500字符）</div>
+                        </div>
+                        <button type="submit" id="submitComment" class="submit-btn">发表留言</button>
+                    </form>
+                    
+                    <!-- 留言列表 -->
+                    <div id="emptyComments" class="empty-comments">
+                        <div class="empty-comments-icon">📝</div>
+                        <p>暂无留言，快来发表第一条吧！</p>
+                    </div>
+                    <ul id="commentsList" class="comments-list"></ul>
+                </div>
+                
                 <div class="modal-actions">
                     <button id="modalLike" class="modal-action-btn secondary">
                         <span>❤️</span> <span id="modalLikeCount">0</span>
@@ -782,6 +1581,71 @@
 
     <!-- Toast提示 -->
     <div id="toast" class="toast"></div>
+    
+    <!-- Lightbox大图预览 -->
+    <div id="lightboxOverlay" class="lightbox-overlay">
+        <div class="lightbox-content">
+            <button id="lightboxClose" class="lightbox-close" aria-label="关闭Lightbox">✕</button>
+            <button id="lightboxPrev" class="lightbox-nav lightbox-prev" aria-label="上一张">‹</button>
+            <button id="lightboxNext" class="lightbox-nav lightbox-next" aria-label="下一张">›</button>
+            <img id="lightboxImage" class="lightbox-image" src="" alt="">
+            <div id="lightboxIndicator" class="lightbox-indicator">1 / 1</div>
+        </div>
+    </div>
+    
+    <!-- 分享弹窗 -->
+    <div id="shareOverlay" class="share-overlay">
+        <div class="share-modal">
+            <div class="share-header">
+                <h3>📤 分享打卡点</h3>
+                <p>选择分享方式</p>
+            </div>
+            <div class="share-preview">
+                <div class="share-card">
+                    <img id="shareCardImage" class="share-card-image" src="" alt="">
+                    <div class="share-card-content">
+                        <div id="shareCardTitle" class="share-card-title"></div>
+                        <div id="shareCardDesc" class="share-card-desc"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="share-options">
+                <div id="shareCopy" class="share-option">
+                    <div class="share-icon copy">📋</div>
+                    <div class="share-option-content">
+                        <div class="share-option-title">复制链接</div>
+                        <div class="share-option-desc">复制链接到剪贴板</div>
+                    </div>
+                </div>
+                <div id="shareQRCode" class="share-option">
+                    <div class="share-icon qrcode">📱</div>
+                    <div class="share-option-content">
+                        <div class="share-option-title">生成二维码</div>
+                        <div class="share-option-desc">扫码分享给好友</div>
+                    </div>
+                </div>
+                <div id="shareSystem" class="share-option">
+                    <div class="share-icon system">🔗</div>
+                    <div class="share-option-content">
+                        <div class="share-option-title">系统分享</div>
+                        <div class="share-option-desc">通过微信、QQ等分享</div>
+                    </div>
+                </div>
+            </div>
+            <div id="shareClose" class="share-close">取消</div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-links">
+                <a href="index.html" class="footer-link">🏠 首页</a>
+                <a href="resume.html" class="footer-link">👤 关于站长</a>
+            </div>
+            <p class="footer-copyright">© 2024 校园打卡指南 | 发现校园美好时光</p>
+        </div>
+    </footer>
 
     <script>
         // 打卡点数据 - 6大分类共24个打卡点
@@ -1120,10 +1984,54 @@
         const modalFavorite = document.getElementById('modalFavorite');
         const modalShare = document.getElementById('modalShare');
         const toast = document.getElementById('toast');
+        const scrollProgress = document.getElementById('scrollProgress');
+        const backToTop = document.getElementById('backToTop');
+        
+        // 留言板DOM元素
+        const commentForm = document.getElementById('commentForm');
+        const commentNickname = document.getElementById('commentNickname');
+        const commentContent = document.getElementById('commentContent');
+        const nicknameError = document.getElementById('nicknameError');
+        const contentError = document.getElementById('contentError');
+        const submitComment = document.getElementById('submitComment');
+        const successMessage = document.getElementById('successMessage');
+        const commentsList = document.getElementById('commentsList');
+        const emptyComments = document.getElementById('emptyComments');
+        const commentsCount = document.getElementById('commentsCount');
+        
+        // Lightbox DOM元素
+        const lightboxOverlay = document.getElementById('lightboxOverlay');
+        const lightboxClose = document.getElementById('lightboxClose');
+        const lightboxPrev = document.getElementById('lightboxPrev');
+        const lightboxNext = document.getElementById('lightboxNext');
+        const lightboxImage = document.getElementById('lightboxImage');
+        const lightboxIndicator = document.getElementById('lightboxIndicator');
+        
+        // Lightbox状态
+        let currentImageIndex = 0;
+        let currentCategoryImages = [];
+        
+        // 手势滑动状态
+        let touchStartX = 0;
+        let touchEndX = 0;
+        
+        // 分享弹窗DOM元素
+        const shareOverlay = document.getElementById('shareOverlay');
+        const shareCardImage = document.getElementById('shareCardImage');
+        const shareCardTitle = document.getElementById('shareCardTitle');
+        const shareCardDesc = document.getElementById('shareCardDesc');
+        const shareCopy = document.getElementById('shareCopy');
+        const shareQRCode = document.getElementById('shareQRCode');
+        const shareSystem = document.getElementById('shareSystem');
+        const shareClose = document.getElementById('shareClose');
+        
+        // 当前分享数据
+        let currentShareData = null;
 
         // 本地存储键名
         const LIKED_KEY = 'checkin_liked';
         const FAVORITE_KEY = 'checkin_favorite';
+        const COMMENTS_KEY = 'checkin_comments';
 
         // 当前选中的分类和排序方式
         let currentCategory = 'all';
@@ -1135,6 +2043,9 @@
         function init() {
             // 加载本地存储数据
             loadLocalStorage();
+            
+            // 初始化图片懒加载
+            initLazyLoad();
             
             // 渲染热门推荐
             renderHotList();
@@ -1237,11 +2148,35 @@
                     closeModal();
                 }
             });
+            
+            // 弹窗图片点击打开Lightbox
+            const modalImage = document.getElementById('modalImage');
+            modalImage.addEventListener('click', () => {
+                if (currentModalData) {
+                    openLightbox(currentModalData.id);
+                }
+            });
 
             // 弹窗点赞按钮
             modalLike.addEventListener('click', () => {
                 if (currentModalData) {
                     const isLiked = toggleLike(currentModalData.id);
+                    const likeIcon = modalLike.querySelector('span:first-child');
+                    const likeCount = modalLike.querySelector('span:last-child');
+                    
+                    // 添加动画效果
+                    if (isLiked) {
+                        likeIcon.classList.add('animate-bounce');
+                        modalLike.classList.add('animate-pulse');
+                    }
+                    likeCount.classList.add('animate-number-bounce');
+                    
+                    setTimeout(() => {
+                        likeIcon.classList.remove('animate-bounce');
+                        modalLike.classList.remove('animate-pulse');
+                        likeCount.classList.remove('animate-number-bounce');
+                    }, 500);
+                    
                     updateModalActions();
                     showToast(isLiked ? '❤️ 点赞成功' : '取消点赞');
                 }
@@ -1251,6 +2186,20 @@
             modalFavorite.addEventListener('click', () => {
                 if (currentModalData) {
                     const isFavorited = toggleFavorite(currentModalData.id);
+                    const favoriteIcon = modalFavorite.querySelector('span:first-child');
+                    const favoriteCount = modalFavorite.querySelector('span:last-child');
+                    
+                    // 添加动画效果
+                    if (isFavorited) {
+                        favoriteIcon.classList.add('animate-star-spin');
+                    }
+                    favoriteCount.classList.add('animate-number-bounce');
+                    
+                    setTimeout(() => {
+                        favoriteIcon.classList.remove('animate-star-spin');
+                        favoriteCount.classList.remove('animate-number-bounce');
+                    }, 500);
+                    
                     updateModalActions();
                     showToast(isFavorited ? '⭐ 收藏成功' : '取消收藏');
                 }
@@ -1259,19 +2208,64 @@
             // 分享按钮
             modalShare.addEventListener('click', () => {
                 if (currentModalData) {
-                    shareLink(currentModalData);
+                    openShareModal(currentModalData);
                 }
             });
 
-            // 页面滚动事件 - 淡入效果
+            // 页面滚动事件 - 淡入效果 + 进度条 + 返回顶部按钮
             window.addEventListener('scroll', handleScroll);
 
-            // 键盘事件 - ESC关闭弹窗
+            // 返回顶部按钮点击事件
+            backToTop.addEventListener('click', scrollToTop);
+
+            // 键盘事件 - ESC关闭弹窗、Lightbox左右切换
             document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape' && modalOverlay.classList.contains('active')) {
-                    closeModal();
+                if (e.key === 'Escape') {
+                    if (lightboxOverlay.classList.contains('active')) {
+                        closeLightbox();
+                    } else if (modalOverlay.classList.contains('active')) {
+                        closeModal();
+                    }
+                }
+                
+                // Lightbox左右切换
+                if (lightboxOverlay.classList.contains('active')) {
+                    if (e.key === 'ArrowLeft') {
+                        showPrevImage();
+                    } else if (e.key === 'ArrowRight') {
+                        showNextImage();
+                    }
                 }
             });
+            
+            // 留言表单提交事件
+            commentForm.addEventListener('submit', handleCommentSubmit);
+            
+            // Lightbox事件
+            lightboxClose.addEventListener('click', closeLightbox);
+            lightboxPrev.addEventListener('click', showPrevImage);
+            lightboxNext.addEventListener('click', showNextImage);
+            lightboxOverlay.addEventListener('click', (e) => {
+                if (e.target === lightboxOverlay) {
+                    closeLightbox();
+                }
+            });
+            
+            // 手势滑动事件
+            lightboxOverlay.addEventListener('touchstart', handleTouchStart, { passive: true });
+            lightboxOverlay.addEventListener('touchmove', handleTouchMove, { passive: true });
+            lightboxOverlay.addEventListener('touchend', handleTouchEnd, { passive: true });
+            
+            // 分享弹窗事件
+            shareClose.addEventListener('click', closeShareModal);
+            shareOverlay.addEventListener('click', (e) => {
+                if (e.target === shareOverlay) {
+                    closeShareModal();
+                }
+            });
+            shareCopy.addEventListener('click', handleShareCopy);
+            shareQRCode.addEventListener('click', handleShareQRCode);
+            shareSystem.addEventListener('click', handleShareSystem);
         }
 
         // Toast提示函数
@@ -1296,8 +2290,9 @@
             };
         }
 
-        // 页面滚动处理 - 元素淡入效果
+        // 页面滚动处理 - 元素淡入效果 + 进度条 + 返回顶部按钮
         function handleScroll() {
+            // 卡片淡入效果
             const cards = document.querySelectorAll('.checkin-card');
             cards.forEach(card => {
                 const rect = card.getBoundingClientRect();
@@ -1306,6 +2301,539 @@
                     card.classList.add('visible');
                 }
             });
+            
+            // 更新滚动进度条
+            updateScrollProgress();
+            
+            // 控制返回顶部按钮显示/隐藏
+            toggleBackToTop();
+        }
+
+        // 更新滚动进度条
+        function updateScrollProgress() {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const scrollPercent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+            scrollProgress.style.width = `${scrollPercent}%`;
+        }
+
+        // 控制返回顶部按钮显示/隐藏
+        function toggleBackToTop() {
+            if (window.scrollY > 300) {
+                backToTop.classList.add('show');
+            } else {
+                backToTop.classList.remove('show');
+            }
+        }
+
+        // 平滑滚动到顶部
+        function scrollToTop() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+
+        // 加载留言数据
+        function loadComments() {
+            const comments = localStorage.getItem(COMMENTS_KEY);
+            return comments ? JSON.parse(comments) : {};
+        }
+
+        // 保存留言数据
+        function saveComments(comments) {
+            localStorage.setItem(COMMENTS_KEY, JSON.stringify(comments));
+        }
+
+        // 获取当前打卡点的留言列表
+        function getCommentsForCheckin(checkinId) {
+            const allComments = loadComments();
+            return allComments[checkinId] || [];
+        }
+
+        // 添加新留言
+        function addComment(checkinId, nickname, content) {
+            const allComments = loadComments();
+            if (!allComments[checkinId]) {
+                allComments[checkinId] = [];
+            }
+            const newComment = {
+                id: Date.now(),
+                nickname,
+                content,
+                timestamp: Date.now()
+            };
+            allComments[checkinId].unshift(newComment);
+            saveComments(allComments);
+            return allComments[checkinId];
+        }
+
+        // 删除留言
+        function deleteComment(checkinId, commentId) {
+            const allComments = loadComments();
+            if (allComments[checkinId]) {
+                allComments[checkinId] = allComments[checkinId].filter(c => c.id !== commentId);
+                saveComments(allComments);
+            }
+            return allComments[checkinId] || [];
+        }
+
+        // 验证表单
+        function validateForm() {
+            let isValid = true;
+            
+            // 验证昵称
+            if (!commentNickname.value.trim() || commentNickname.value.length > 20) {
+                commentNickname.classList.add('error');
+                nicknameError.classList.add('show');
+                isValid = false;
+            } else {
+                commentNickname.classList.remove('error');
+                nicknameError.classList.remove('show');
+            }
+            
+            // 验证内容
+            if (!commentContent.value.trim() || commentContent.value.length > 500) {
+                commentContent.classList.add('error');
+                contentError.classList.add('show');
+                isValid = false;
+            } else {
+                commentContent.classList.remove('error');
+                contentError.classList.remove('show');
+            }
+            
+            return isValid;
+        }
+
+        // 处理留言提交
+        function handleCommentSubmit(e) {
+            e.preventDefault();
+            
+            if (!currentModalData) return;
+            
+            // 验证表单
+            if (!validateForm()) return;
+            
+            // 显示loading状态
+            submitComment.disabled = true;
+            submitComment.classList.add('loading');
+            submitComment.textContent = '提交中...';
+            
+            // 模拟提交延迟
+            setTimeout(() => {
+                // 添加留言
+                addComment(currentModalData.id, commentNickname.value.trim(), commentContent.value.trim());
+                
+                // 清空表单
+                commentNickname.value = '';
+                commentContent.value = '';
+                
+                // 隐藏loading状态
+                submitComment.disabled = false;
+                submitComment.classList.remove('loading');
+                submitComment.textContent = '发表留言';
+                
+                // 显示成功提示
+                successMessage.classList.add('show');
+                setTimeout(() => {
+                    successMessage.classList.remove('show');
+                }, 3000);
+                
+                // 刷新留言列表
+                renderComments(currentModalData.id);
+            }, 500);
+        }
+
+        // 格式化时间
+        function formatTime(timestamp) {
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diff = now - date;
+            
+            // 小于1分钟
+            if (diff < 60000) {
+                return '刚刚';
+            }
+            // 小于1小时
+            if (diff < 3600000) {
+                return `${Math.floor(diff / 60000)}分钟前`;
+            }
+            // 小于24小时
+            if (diff < 86400000) {
+                return `${Math.floor(diff / 3600000)}小时前`;
+            }
+            // 小于7天
+            if (diff < 604800000) {
+                return `${Math.floor(diff / 86400000)}天前`;
+            }
+            // 其他情况显示日期
+            return `${date.getMonth() + 1}月${date.getDate()}日`;
+        }
+
+        // 渲染留言列表
+        function renderComments(checkinId) {
+            const comments = getCommentsForCheckin(checkinId);
+            
+            // 更新留言计数
+            commentsCount.textContent = `(${comments.length})`;
+            
+            if (comments.length === 0) {
+                emptyComments.style.display = 'block';
+                commentsList.style.display = 'none';
+                return;
+            }
+            
+            emptyComments.style.display = 'none';
+            commentsList.style.display = 'block';
+            
+            commentsList.innerHTML = comments.map(comment => `
+                <li class="comment-item" data-id="${comment.id}">
+                    <div class="comment-header">
+                        <span class="comment-nickname">${escapeHtml(comment.nickname)}</span>
+                        <div>
+                            <span class="comment-time">${formatTime(comment.timestamp)}</span>
+                            <span class="comment-delete" data-checkin-id="${checkinId}" data-comment-id="${comment.id}">删除</span>
+                        </div>
+                    </div>
+                    <p class="comment-content">${escapeHtml(comment.content)}</p>
+                </li>
+            `).join('');
+            
+            commentsList.querySelectorAll('.comment-delete').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const cId = parseInt(this.dataset.checkinId);
+                    const comId = parseInt(this.dataset.commentId);
+                    if (confirm('确定要删除这条留言吗？')) {
+                        deleteComment(cId, comId);
+                        renderComments(cId);
+                    }
+                });
+            });
+        }
+
+        // 删除留言项
+        function deleteCommentItem(checkinId, commentId) {
+            if (confirm('确定要删除这条留言吗？')) {
+                deleteComment(checkinId, commentId);
+                renderComments(checkinId);
+            }
+        }
+
+        // HTML转义
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 图片懒加载功能
+        let lazyImageObserver = null;
+
+        // 初始化懒加载
+        function initLazyLoad() {
+            // 创建Intersection Observer
+            lazyImageObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const img = entry.target;
+                        const src = img.dataset.src;
+                        
+                        if (src) {
+                            loadImage(img, src);
+                        }
+                        
+                        // 停止观察已加载的图片
+                        observer.unobserve(img);
+                    }
+                });
+            }, {
+                root: null,
+                rootMargin: '0px 0px -10% 0px',
+                threshold: 0.1
+            });
+            
+            // 观察所有懒加载图片
+            observeLazyImages();
+        }
+
+        // 观察懒加载图片
+        function observeLazyImages() {
+            const lazyImages = document.querySelectorAll('img.lazy');
+            lazyImages.forEach(img => {
+                lazyImageObserver.observe(img);
+            });
+        }
+
+        // 加载图片
+        function loadImage(img, src) {
+            const container = img.parentElement;
+            const placeholder = container.querySelector('.lazy-placeholder');
+            const errorElement = container.querySelector('.lazy-error');
+            
+            // 创建新图片对象来预加载
+            const imgObj = new Image();
+            
+            imgObj.onload = () => {
+                // 图片加载成功
+                img.src = src;
+                img.classList.add('loaded');
+                
+                // 隐藏占位符
+                if (placeholder) {
+                    placeholder.classList.add('hidden');
+                }
+                
+                // 隐藏错误提示
+                if (errorElement) {
+                    errorElement.style.display = 'none';
+                }
+                
+                // 移除error类
+                container.classList.remove('error');
+            };
+            
+            imgObj.onerror = () => {
+                // 图片加载失败
+                if (placeholder) {
+                    placeholder.classList.add('hidden');
+                }
+                
+                // 显示错误提示
+                if (errorElement) {
+                    errorElement.style.display = 'flex';
+                }
+                
+                // 添加error类
+                container.classList.add('error');
+            };
+            
+            // 开始加载图片
+            imgObj.src = src;
+        }
+
+        // 更新懒加载观察（用于动态添加图片后）
+        function updateLazyLoad() {
+            if (lazyImageObserver) {
+                // 重新观察所有懒加载图片
+                observeLazyImages();
+            }
+        }
+
+        // Lightbox功能
+
+        // 打开Lightbox
+        function openLightbox(checkinId) {
+            // 获取所有打卡点的图片
+            currentCategoryImages = checkinData
+                .map(d => ({ id: d.id, name: d.name, image: d.image, category: d.category }));
+            currentImageIndex = currentCategoryImages.findIndex(d => d.id === checkinId);
+            
+            if (currentImageIndex === -1) {
+                currentImageIndex = 0;
+            }
+            
+            updateLightbox();
+            lightboxOverlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // 关闭Lightbox
+        function closeLightbox() {
+            lightboxOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // 更新Lightbox显示
+        function updateLightbox() {
+            if (currentCategoryImages.length === 0) return;
+            
+            const currentImage = currentCategoryImages[currentImageIndex];
+            lightboxImage.src = currentImage.image;
+            lightboxImage.alt = currentImage.name;
+            lightboxIndicator.textContent = `${currentImageIndex + 1} / ${currentCategoryImages.length}`;
+            
+            // 更新导航按钮状态
+            lightboxPrev.disabled = currentImageIndex === 0;
+            lightboxNext.disabled = currentImageIndex === currentCategoryImages.length - 1;
+        }
+
+        // 显示上一张
+        function showPrevImage() {
+            if (currentImageIndex > 0) {
+                currentImageIndex--;
+                updateLightbox();
+            }
+        }
+
+        // 显示下一张
+        function showNextImage() {
+            if (currentImageIndex < currentCategoryImages.length - 1) {
+                currentImageIndex++;
+                updateLightbox();
+            }
+        }
+
+        // 手势滑动处理
+        function handleTouchStart(e) {
+            touchStartX = e.touches[0].clientX;
+        }
+
+        function handleTouchMove(e) {
+            touchEndX = e.touches[0].clientX;
+        }
+
+        function handleTouchEnd() {
+            const touchDiff = touchStartX - touchEndX;
+            const minSwipeDistance = 50;
+            
+            if (Math.abs(touchDiff) > minSwipeDistance) {
+                if (touchDiff > 0) {
+                    // 向左滑动，显示下一张
+                    showNextImage();
+                } else {
+                    // 向右滑动，显示上一张
+                    showPrevImage();
+                }
+            }
+        }
+
+        // 分享弹窗功能
+
+        // 打开分享弹窗
+        function openShareModal(data) {
+            currentShareData = data;
+            
+            // 更新分享卡片预览
+            shareCardImage.src = data.image;
+            shareCardTitle.textContent = data.name;
+            shareCardDesc.textContent = data.highlight.substring(0, 50) + '...';
+            
+            shareOverlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // 关闭分享弹窗
+        function closeShareModal() {
+            shareOverlay.classList.remove('active');
+            setTimeout(() => {
+                document.body.style.overflow = '';
+            }, 300);
+            currentShareData = null;
+        }
+
+        // 获取分享链接
+        function getShareUrl(data) {
+            return `${window.location.origin}${window.location.pathname}?id=${data.id}`;
+        }
+
+        // 复制链接
+        function handleShareCopy() {
+            if (!currentShareData) return;
+            
+            const shareUrl = getShareUrl(currentShareData);
+            
+            navigator.clipboard.writeText(shareUrl).then(() => {
+                showToast('🔗 链接已复制到剪贴板');
+                closeShareModal();
+            }).catch(() => {
+                // 降级方案
+                const tempInput = document.createElement('input');
+                tempInput.value = shareUrl;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempInput);
+                showToast('🔗 链接已复制到剪贴板');
+                closeShareModal();
+            });
+        }
+
+        // 生成二维码（使用在线API）
+        function handleShareQRCode() {
+            if (!currentShareData) return;
+            
+            const shareUrl = getShareUrl(currentShareData);
+            
+            // 创建二维码弹窗
+            const qrModal = document.createElement('div');
+            qrModal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0,0,0,0.7);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                z-index: 3000;
+                padding: 2rem;
+            `;
+            
+            const qrContent = document.createElement('div');
+            qrContent.style.cssText = `
+                background: white;
+                padding: 2rem;
+                border-radius: 16px;
+                text-align: center;
+                max-width: 320px;
+            `;
+            
+            // 使用在线API生成二维码
+            const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(shareUrl)}`;
+            
+            qrContent.innerHTML = `
+                <h3 style="margin-bottom: 1rem; color: #333;">📱 扫码分享</h3>
+                <div style="background: white; padding: 1rem; border: 1px solid #E0E0E0; border-radius: 8px; margin-bottom: 1rem;">
+                    <img src="${qrCodeUrl}" alt="二维码" style="width: 180px; height: 180px; border-radius: 8px;" onerror="this.style.display='none'; this.parentElement.innerHTML='<p style=color:#999;>二维码生成失败</p>'">
+                </div>
+                <p style="color: #666; font-size: 0.9rem; margin-bottom: 1rem;">使用微信或浏览器扫码打开</p>
+                <button onclick="this.parentElement.parentElement.remove()" style="
+                    width: 100%;
+                    padding: 0.75rem;
+                    background: var(--primary-color);
+                    color: white;
+                    border: none;
+                    border-radius: 8px;
+                    cursor: pointer;
+                    font-size: 1rem;
+                ">关闭</button>
+            `;
+            
+            qrModal.appendChild(qrContent);
+            document.body.appendChild(qrModal);
+            
+            // 点击背景关闭
+            qrModal.addEventListener('click', (e) => {
+                if (e.target === qrModal) {
+                    qrModal.remove();
+                }
+            });
+        }
+
+        // 系统分享
+        function handleShareSystem() {
+            if (!currentShareData) return;
+            
+            const shareUrl = getShareUrl(currentShareData);
+            const shareText = `${currentShareData.name} - ${currentShareData.highlight.substring(0, 30)}...`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: currentShareData.name,
+                    text: shareText,
+                    url: shareUrl
+                }).then(() => {
+                    showToast('分享成功！');
+                    closeShareModal();
+                }).catch(() => {
+                    // 用户取消分享
+                });
+            } else {
+                // 不支持原生分享的浏览器，降级为复制链接
+                handleShareCopy();
+            }
         }
 
         // 过滤和排序数据
@@ -1370,29 +2898,64 @@
                     
                     // 点赞按钮
                     const likeBtn = card.querySelector('.like-btn');
+                    const likeIcon = likeBtn.querySelector('span:first-child');
+                    const likeCount = likeBtn.querySelector('span:last-child');
                     likeBtn.addEventListener('click', (e) => {
                         e.stopPropagation();
                         const isLiked = toggleLike(data[index].id);
+                        
+                        // 添加动画效果
+                        if (isLiked) {
+                            likeIcon.classList.add('animate-bounce');
+                            likeBtn.classList.add('animate-pulse');
+                        }
+                        likeCount.classList.add('animate-number-bounce');
+                        
+                        // 移除动画类
+                        setTimeout(() => {
+                            likeIcon.classList.remove('animate-bounce');
+                            likeBtn.classList.remove('animate-pulse');
+                            likeCount.classList.remove('animate-number-bounce');
+                        }, 500);
+                        
                         likeBtn.classList.toggle('liked', isLiked);
-                        likeBtn.querySelector('span:first-child').textContent = isLiked ? '❤️' : '🤍';
-                        likeBtn.querySelector('span:last-child').textContent = getLikeCount(data[index].id);
+                        likeIcon.textContent = isLiked ? '❤️' : '🤍';
+                        likeCount.textContent = getLikeCount(data[index].id);
                         showToast(isLiked ? '❤️ 点赞成功' : '取消点赞');
                     });
                     
                     // 收藏按钮
                     const favoriteBtn = card.querySelector('.favorite-btn');
+                    const favoriteIcon = favoriteBtn.querySelector('span:first-child');
+                    const favoriteCount = favoriteBtn.querySelector('span:last-child');
                     favoriteBtn.addEventListener('click', (e) => {
                         e.stopPropagation();
                         const isFavorited = toggleFavorite(data[index].id);
+                        
+                        // 添加动画效果
+                        if (isFavorited) {
+                            favoriteIcon.classList.add('animate-star-spin');
+                        }
+                        favoriteCount.classList.add('animate-number-bounce');
+                        
+                        // 移除动画类
+                        setTimeout(() => {
+                            favoriteIcon.classList.remove('animate-star-spin');
+                            favoriteCount.classList.remove('animate-number-bounce');
+                        }, 500);
+                        
                         favoriteBtn.classList.toggle('favorited', isFavorited);
-                        favoriteBtn.querySelector('span:first-child').textContent = isFavorited ? '⭐' : '☆';
-                        favoriteBtn.querySelector('span:last-child').textContent = getFavoriteCount(data[index].id);
+                        favoriteIcon.textContent = isFavorited ? '⭐' : '☆';
+                        favoriteCount.textContent = getFavoriteCount(data[index].id);
                         showToast(isFavorited ? '⭐ 收藏成功' : '取消收藏');
                     });
                 });
                 
                 loadingIndicator.style.display = 'none';
                 checkinGrid.style.display = 'grid';
+                
+                // 更新懒加载观察
+                updateLazyLoad();
                 
                 // 触发一次滚动检测以显示初始可见卡片
                 handleScroll();
@@ -1408,7 +2971,14 @@
             
             return `
                 <div class="checkin-card">
-                    <img src="${item.image}" alt="${item.name}" class="card-image" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 300 180%22%3E%3Crect fill=%22%23f5f5f5%22 width=%22300%22 height=%22180%22/%3E%3Ctext fill=%22%23999%22 font-family=%22sans-serif%22 font-size=%2214px%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22%3E图片加载失败%3C/text%3E%3C/svg%3E'">
+                    <div class="lazy-image-container">
+                        <div class="lazy-placeholder"></div>
+                        <img data-src="${item.image}" alt="${item.name}" class="card-image lazy" data-id="${item.id}">
+                        <div class="lazy-error" style="display: none;">
+                            <div class="lazy-error-icon">🖼️</div>
+                            <span>图片加载失败</span>
+                        </div>
+                    </div>
                     <div class="card-content">
                         <h3 class="card-title">${item.name}</h3>
                         <div class="card-meta">
@@ -1471,6 +3041,9 @@
             document.getElementById('modalTips').textContent = data.tips;
             
             updateModalActions();
+            
+            // 渲染留言列表
+            renderComments(data.id);
             
             modalOverlay.classList.add('active');
             document.body.style.overflow = 'hidden';

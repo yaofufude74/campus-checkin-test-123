@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>关于站长 - 校园打卡指南</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #4ECDC4;
+            --text-primary: #333;
+            --text-secondary: #666;
+            --text-light: #999;
+            --border-color: #EEE;
+            --bg-color: #FAFAFA;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: var(--bg-color);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .navbar-container {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--primary-color);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.1rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: #666;
+            font-size: 0.95rem;
+            transition: color 0.3s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--primary-color);
+        }
+
+        .main-content {
+            margin-top: 80px;
+            padding: 2rem;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .resume-card {
+            background: white;
+            border-radius: 8px;
+            padding: 2rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .profile-header {
+            display: flex;
+            gap: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 1.5rem;
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 150px;
+            border-radius: 4px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .profile-info {
+            flex: 1;
+        }
+
+        .profile-name {
+            font-size: 1.75rem;
+            font-weight: bold;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+        }
+
+        .contact-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .contact-icon {
+            color: var(--primary-color);
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            padding-left: 8px;
+            border-left: 3px solid var(--primary-color);
+        }
+
+        .education-item {
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .education-item:last-child {
+            border-bottom: none;
+        }
+
+        .education-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.5rem;
+        }
+
+        .education-school {
+            font-weight: bold;
+            color: var(--text-primary);
+        }
+
+        .education-meta {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.25rem;
+        }
+
+        .education-detail {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        .skills-section {
+            margin-top: 1.5rem;
+        }
+
+        .skill-category {
+            margin-bottom: 1rem;
+        }
+
+        .skill-category-title {
+            font-weight: bold;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .skill-content {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            text-align: justify;
+            line-height: 1.8;
+        }
+
+        .footer {
+            background: white;
+            padding: 1.5rem;
+            text-align: center;
+            margin-top: 2rem;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 1rem;
+            }
+
+            .main-content {
+                padding: 1rem;
+                margin-top: 70px;
+            }
+
+            .resume-card {
+                padding: 1.5rem;
+            }
+
+            .profile-header {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+
+            .contact-info {
+                justify-content: center;
+            }
+
+            .education-header {
+                flex-direction: column;
+                gap: 0.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="index.html" class="logo">
+                <div class="logo-icon">🏫</div>
+                <span>校园打卡指南</span>
+            </a>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">🏠 首页</a>
+                <a href="resume.html" class="nav-link active">👤 关于站长</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="resume-card">
+            <div class="profile-header">
+                <img 
+                    src="https://neeko-copilot.bytedance.net/api/text2image?prompt=professional%20young%20woman%20portrait%20photo%20white%20background%20formal%20attire%20clean%20simple&image_size=portrait_4_3" 
+                    alt="谢智杰" 
+                    class="profile-avatar"
+                >
+                <div class="profile-info">
+                    <h1 class="profile-name">谢智杰</h1>
+                    <div class="contact-info">
+                        <div class="contact-item">
+                            <span class="contact-icon">📞</span>
+                            <span>18396029526</span>
+                        </div>
+                        <div class="contact-item">
+                            <span class="contact-icon">📧</span>
+                            <span>3577571769@qq.com</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h2 class="section-title">📚 教育经历</h2>
+                <div class="education-item">
+                    <div class="education-header">
+                        <div>
+                            <div class="education-school">福州软件职业技术学院</div>
+                            <div class="education-meta">人工智能技术应用 | 大专</div>
+                        </div>
+                        <div class="education-detail">2024-10 ~ 2027-06</div>
+                    </div>
+                    <div class="education-detail">全日制 | 智能产业学院 | 福州</div>
+                </div>
+            </div>
+
+            <div class="skills-section">
+                <h2 class="section-title">💡 专业技能</h2>
+                
+                <div class="skill-category">
+                    <div class="skill-category-title">具体性和量化</div>
+                    <div class="skill-content">
+                        具备深厚的计算机基础知识，涵盖计算机组成原理、计算机网络和操作系统等领域，能够掌握常见的数据结构和算法，能够灵活运用算法解决各类实际问题。
+                    </div>
+                </div>
+
+                <div class="skill-category">
+                    <div class="skill-category-title">其他</div>
+                    <div class="skill-content">
+                        熟练掌握 Java 核心技术，如集合类、反射、异常处理、多线程、面向对象程序设计，能够运用Lambda表达式+Stream API 高校操作集合类。<br><br>
+                        熟悉Spring、Spring MVC、Spring Boot、MyBatis、MyBatis_Plus等主流开发框架具备在复杂项目中灵活运用这些框架的经验的能力，能够解决各类开发挑战。<br><br>
+                        熟悉MySQL数据库及库表设计，熟悉索引、锁、事务、日志等，能够通过创建索引、分库分表等方式优化性能。<br><br>
+                        熟悉Redis常见数据结构及应用，实践过基于Redis的分布式限流、分布式Session登录、分布式锁，能够解决在高并发下的缓存穿透、击穿、雪崩问题。<br><br>
+                        熟悉Linux系统的相关操作命令如：ps -ef | java 查看java进程，find查找文件，tail，tail -n用来查询尾部日志等；能够通过宝塔、docker或原生方式在云服务器上部署项目。<br><br>
+                        熟悉Nacos和Dubbo RPC框架，能够使用Spring Cloud Gateway 实现API网关、访问控制，了解Spring Cloud 常用组件，例如 Consul注册中心、OpenFegin、远程调用、Ribbon负载均衡。<br><br>
+                        熟练使用Git、IDEA\ChatGPT、Swagger、ApiFox等工具提高开发效率。
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        © 2024 校园打卡指南 | 由谢智杰开发维护
+    </footer>
+</body>
+</html>
